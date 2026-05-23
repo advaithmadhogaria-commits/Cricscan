@@ -273,7 +273,7 @@ function LoginScreen({onLogin}){
 
 
 // ── SPLASH SCREEN ────────────────────────────────────────────────────────────
-function SplashScreen({onStart,onSignOut,user,theme,onThemeChange}){
+function SplashScreen({onStart,onSettings,user}){
   const [visible,setVisible]=useState(false);
   useEffect(()=>{setTimeout(()=>setVisible(true),100);},[]);
   return (
@@ -314,12 +314,9 @@ function SplashScreen({onStart,onSignOut,user,theme,onThemeChange}){
 
         {/* Version tag */}
         <div style={{marginTop:32,fontSize:11,color:"var(--border)",fontFamily:"Barlow Condensed",letterSpacing:2}}>v2.0 · CRICSCAN</div>
-        <div style={{margin:"18px auto 0",width:"100%",maxWidth:330}}>
-          <ThemeSettings theme={theme} onThemeChange={onThemeChange} compact/>
-        </div>
         {user&&<div style={{marginTop:12,display:"flex",flexDirection:"column",alignItems:"center",gap:6}}>
           <div style={{fontSize:11,color:"var(--muted)",fontFamily:"Barlow Condensed"}}>{user.email}</div>
-          <button onClick={onSignOut} style={{fontSize:11,color:"var(--danger)",background:"none",border:"1px solid rgba(255,61,90,0.3)",borderRadius:20,padding:"4px 14px",fontFamily:"Barlow Condensed",fontWeight:700,cursor:"pointer",letterSpacing:1}}>SIGN OUT</button>
+          <button onClick={onSettings} style={{fontSize:11,color:"var(--accent)",background:"none",border:"1px solid var(--border)",borderRadius:20,padding:"4px 14px",fontFamily:"Barlow Condensed",fontWeight:700,cursor:"pointer",letterSpacing:1}}>SETTINGS</button>
         </div>}
       </div>
     </div>
@@ -917,7 +914,7 @@ function RulesScreen({ onBack }) {
 }
 
 // ── SETUP SCREEN ──────────────────────────────────────────────────────────────
-function SetupScreen({onStart,theme,onThemeChange}){
+function SetupScreen({onStart}){
   const [step,setStep]=useState(0);
   const [team1,setTeam1]=useState("Team Alpha");
   const [team2,setTeam2]=useState("Team Bravo");
@@ -996,8 +993,6 @@ function SetupScreen({onStart,theme,onThemeChange}){
           <div style={{fontFamily:"Orbitron",fontSize:26,letterSpacing:3,color:"var(--accent)"}} className="glow">🏏 CRICSCAN</div>
           <div style={{color:"var(--muted)",fontSize:11,letterSpacing:2,marginTop:3}}>AI POWERED SCORER</div>
         </div>
-
-        <ThemeSettings theme={theme} onThemeChange={onThemeChange}/>
 
         {/* Step indicator */}
         <div style={{display:"flex",gap:8,marginBottom:20,justifyContent:"center"}}>
@@ -2144,6 +2139,39 @@ function HistoryScreen({onBack,onView,user}){
 }
 
 // ── MAIN APP ──────────────────────────────────────────────────────────────────
+function SettingsScreen({onBack,onHistory,onLogout,user,theme,onThemeChange}){
+  const ActionButton=({children,onClick,danger=false})=>(
+    <button onClick={onClick} style={{width:"100%",padding:"13px 14px",background:danger?"rgba(255,61,90,0.08)":"var(--bg3)",color:danger?"var(--danger)":"var(--text)",border:`1px solid ${danger?"rgba(255,61,90,0.25)":"var(--border)"}`,borderRadius:"var(--rad)",fontFamily:"Barlow Condensed",fontWeight:700,fontSize:14,letterSpacing:1,cursor:"pointer",textAlign:"left"}}>
+      {children}
+    </button>
+  );
+  return (
+    <div style={{minHeight:"100vh",background:"radial-gradient(ellipse at top,var(--bg3) 0%,var(--bg) 70%)",display:"flex",flexDirection:"column"}}>
+      <div style={{background:"linear-gradient(135deg,var(--bg2),var(--bg3))",borderBottom:"1px solid var(--border)",padding:"12px 14px",display:"flex",alignItems:"center",gap:10}}>
+        <button onClick={onBack} style={{background:"none",border:"none",color:"var(--accent)",fontSize:22,cursor:"pointer",lineHeight:1}}>←</button>
+        <div style={{fontFamily:"Orbitron",color:"var(--accent)",fontSize:13,letterSpacing:2}}>SETTINGS</div>
+      </div>
+      <div style={{width:"100%",maxWidth:460,margin:"0 auto",padding:16}}>
+        {user&&(
+          <div style={{background:"var(--card)",border:"1px solid var(--border)",borderRadius:"var(--rad2)",padding:14,marginBottom:12}}>
+            <div style={{fontFamily:"Barlow Condensed",fontWeight:700,letterSpacing:2,fontSize:11,color:"var(--muted)",marginBottom:6}}>SIGNED IN</div>
+            <div style={{color:"var(--text)",fontFamily:"Rajdhani",fontWeight:700,fontSize:16,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{user.displayName||user.email}</div>
+            {user.displayName&&<div style={{color:"var(--muted)",fontSize:12,marginTop:2,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{user.email}</div>}
+          </div>
+        )}
+        <ThemeSettings theme={theme} onThemeChange={onThemeChange}/>
+        <div style={{background:"var(--card)",border:"1px solid var(--border)",borderRadius:"var(--rad2)",padding:14}}>
+          <div style={{fontFamily:"Barlow Condensed",fontWeight:700,letterSpacing:2,fontSize:11,color:"var(--muted)",marginBottom:10}}>APP OPTIONS</div>
+          <div style={{display:"flex",flexDirection:"column",gap:8}}>
+            <ActionButton onClick={onHistory}>MATCH HISTORY</ActionButton>
+            <ActionButton onClick={onLogout} danger>LOG OUT</ActionButton>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function App(){
   const [screen,setScreen]=useState("splash");
   const [user,setUser]=useState(null);
@@ -2165,6 +2193,8 @@ export default function App(){
   const [inningsEndPending,setInningsEndPending]=useState(false);
   const [showBatterChange,setShowBatterChange]=useState(false);
   const [theme,setTheme]=useState(()=>localStorage.getItem("cricscan_theme")||"classic");
+  const [settingsReturn,setSettingsReturn]=useState("splash");
+  const [historyReturn,setHistoryReturn]=useState("");
 
   useEffect(()=>{
     document.body.dataset.theme=theme;
@@ -2651,6 +2681,8 @@ export default function App(){
     setMatch(null);setScreen("splash");
   };
   const handleSignOut=async()=>{ await logOut(); setMatch(null); setScreen("login"); };
+  const openSettings=()=>{ setSettingsReturn(screen); setScreen("settings"); };
+  const closeSettings=()=>setScreen(settingsReturn||"splash");
 
   return (
     <>
@@ -2661,17 +2693,16 @@ export default function App(){
           <div style={{color:"var(--muted)",fontSize:13,fontFamily:"Barlow Condensed",letterSpacing:2}}>LOADING...</div>
         </div>
       )}
-      {!authLoading&&screen==="splash"&&<SplashScreen onStart={()=>setScreen(user?"setup":"login")} onSignOut={handleSignOut} user={user} theme={theme} onThemeChange={setTheme}/>}
+      {!authLoading&&screen==="splash"&&<SplashScreen onStart={()=>setScreen(user?"setup":"login")} onSettings={openSettings} user={user}/>}
       {!authLoading&&screen==="login"&&<LoginScreen onLogin={()=>setScreen("setup")}/>}
       {!authLoading&&screen==="setup"&&(
         <div style={{position:"relative"}}>
           <div style={{position:"absolute",top:16,right:16,zIndex:10,display:"flex",gap:6}}>
-            <button onClick={()=>setScreen("history")} style={{background:"var(--bg3)",border:"1px solid var(--border)",color:"var(--muted)",borderRadius:"var(--rad)",padding:"6px 10px",fontFamily:"Barlow Condensed",fontWeight:700,fontSize:12,cursor:"pointer"}}>📋</button>
             <button onClick={()=>setScreen("rules")} style={{background:"var(--bg3)",border:"1px solid var(--border)",color:"var(--muted)",borderRadius:"var(--rad)",padding:"6px 10px",fontFamily:"Barlow Condensed",fontWeight:700,fontSize:12,cursor:"pointer"}}>📖</button>
             <button onClick={()=>setShowLiveBrowser(true)} style={{background:"rgba(57,255,20,0.12)",border:"1px solid rgba(57,255,20,0.4)",color:"var(--accent3)",borderRadius:"var(--rad)",padding:"6px 10px",fontFamily:"Barlow Condensed",fontWeight:700,fontSize:12,cursor:"pointer"}}>📡</button>
-            <button onClick={handleSignOut} style={{background:"var(--bg3)",border:"1px solid var(--border)",color:"var(--muted)",borderRadius:"var(--rad)",padding:"6px 10px",fontFamily:"Barlow Condensed",fontWeight:700,fontSize:12,cursor:"pointer"}}>⏏</button>
+            <button onClick={openSettings} style={{background:"var(--bg3)",border:"1px solid var(--border)",color:"var(--accent)",borderRadius:"var(--rad)",padding:"6px 10px",fontFamily:"Barlow Condensed",fontWeight:700,fontSize:12,cursor:"pointer"}}>SET</button>
           </div>
-          <SetupScreen onStart={startMatch} theme={theme} onThemeChange={setTheme}/>
+          <SetupScreen onStart={startMatch}/>
         </div>
       )}
       {screen==="camera"&&<PitchMapSetup onDone={z=>{setMatch(m=>({...m,zones:z}));setScreen("scoring");}} onSkip={()=>setScreen("scoring")}/>}
@@ -2680,8 +2711,8 @@ export default function App(){
           <div style={{display:"flex",borderBottom:"1px solid var(--border)",background:"var(--bg2)",alignItems:"center"}}>
             <NavBtn active label="SCORE"/>
             <NavBtn onClick={()=>setScreen("scorecard")} label="SCORECARD"/>
-            <NavBtn onClick={()=>setScreen("history")} label="HISTORY"/>
             <NavBtn onClick={()=>setScreen("rules")} label="RULES"/>
+            <NavBtn onClick={openSettings} label="SETTINGS"/>
             <button onClick={()=>setShowLiveBrowser(true)} style={{flex:1,padding:"10px 0",background:"rgba(57,255,20,0.06)",color:"var(--accent3)",border:"none",borderBottom:"2px solid var(--accent3)",fontFamily:"Barlow Condensed",fontWeight:700,fontSize:11,cursor:"pointer"}}>📡</button>
             {user&&<div style={{padding:"0 8px",fontSize:10,color:"var(--muted)",fontFamily:"Barlow Condensed",borderLeft:"1px solid var(--border)",whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis",maxWidth:80}}>{user.displayName||user.email?.split("@")[0]}</div>}
           </div>
@@ -2764,7 +2795,8 @@ export default function App(){
       )}
       {screen==="scorecard"&&match&&<ScorecardScreen match={match} onBack={()=>setScreen("scoring")}/>}
       {screen==="result"&&match&&<ResultScreen match={{...match,inningsHistory:match.inningsHistory||[]}} onNewMatch={handleNewMatch}/>}
-      {screen==="history"&&<HistoryScreen onBack={()=>setScreen(match?"scoring":"setup")} onView={r=>{setHistoryMatch(r);setScreen("historycard");}} user={user}/>}
+      {screen==="settings"&&<SettingsScreen onBack={closeSettings} onHistory={()=>{setHistoryReturn("settings");setScreen("history");}} onLogout={handleSignOut} user={user} theme={theme} onThemeChange={setTheme}/>}
+      {screen==="history"&&<HistoryScreen onBack={()=>{const target=historyReturn==="settings"?"settings":match?"scoring":"setup";setHistoryReturn("");setScreen(target);}} onView={r=>{setHistoryMatch(r);setScreen("historycard");}} user={user}/>}
       {screen==="historycard"&&historyMatch&&<ScorecardScreen match={{teams:historyMatch.teams,batting:0,bowling:1,format:historyMatch.format,ballType:historyMatch.ballType}} onBack={()=>setScreen("history")}/>}
       {screen==="rules"&&<RulesScreen onBack={()=>setScreen(match?"scoring":"setup")}/>}
       {showLiveViewer&&<LiveScoreViewer matchId={liveViewId} onClose={()=>setShowLiveViewer(false)}/>}
