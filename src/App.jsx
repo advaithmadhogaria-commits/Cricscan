@@ -2174,6 +2174,18 @@ function SettingsScreen({onBack,onHistory,onRules,onLiveMatches,onLogout,user,th
   );
 }
 
+function MenuButton({onClick,style={}}){
+  return (
+    <button onClick={onClick} aria-label="Open settings" title="Settings" style={{display:"flex",alignItems:"center",justifyContent:"center",background:"var(--bg3)",border:"1px solid var(--border)",color:"var(--accent)",borderRadius:"var(--rad)",width:34,height:32,padding:0,cursor:"pointer",...style}}>
+      <span style={{display:"flex",flexDirection:"column",gap:4,width:15}}>
+        <span style={{height:2,background:"currentColor",borderRadius:2}}/>
+        <span style={{height:2,background:"currentColor",borderRadius:2}}/>
+        <span style={{height:2,background:"currentColor",borderRadius:2}}/>
+      </span>
+    </button>
+  );
+}
+
 export default function App(){
   const [screen,setScreen]=useState("splash");
   const [user,setUser]=useState(null);
@@ -2191,6 +2203,7 @@ export default function App(){
   const [showLiveViewer,setShowLiveViewer]=useState(false);
   const [liveViewId,setLiveViewId]=useState("");
   const [showLiveBrowser,setShowLiveBrowser]=useState(false);
+  const [showSettings,setShowSettings]=useState(false);
   const [showInningsBreak,setShowInningsBreak]=useState(false);
   const [inningsEndPending,setInningsEndPending]=useState(false);
   const [showBatterChange,setShowBatterChange]=useState(false);
@@ -2684,8 +2697,8 @@ export default function App(){
     setMatch(null);setScreen("splash");
   };
   const handleSignOut=async()=>{ await logOut(); setMatch(null); setScreen("login"); };
-  const openSettings=()=>{ setSettingsReturn(screen); setScreen("settings"); };
-  const closeSettings=()=>setScreen(settingsReturn||"splash");
+  const openSettings=()=>{ setSettingsReturn(screen); setShowSettings(true); };
+  const closeSettings=()=>setShowSettings(false);
 
   return (
     <>
@@ -2701,7 +2714,7 @@ export default function App(){
       {!authLoading&&screen==="setup"&&(
         <div style={{position:"relative"}}>
           <div style={{position:"absolute",top:16,right:16,zIndex:10,display:"flex",gap:6}}>
-            <button onClick={openSettings} style={{background:"var(--bg3)",border:"1px solid var(--border)",color:"var(--accent)",borderRadius:"var(--rad)",padding:"6px 10px",fontFamily:"Barlow Condensed",fontWeight:700,fontSize:12,cursor:"pointer"}}>SET</button>
+            <MenuButton onClick={openSettings}/>
           </div>
           <SetupScreen onStart={startMatch}/>
         </div>
@@ -2712,7 +2725,13 @@ export default function App(){
           <div style={{display:"flex",borderBottom:"1px solid var(--border)",background:"var(--bg2)",alignItems:"center"}}>
             <NavBtn active label="SCORE"/>
             <NavBtn onClick={()=>setScreen("scorecard")} label="SCORECARD"/>
-            <NavBtn onClick={openSettings} label="SETTINGS"/>
+            <button onClick={openSettings} aria-label="Open settings" title="Settings" style={{width:46,alignSelf:"stretch",display:"flex",alignItems:"center",justifyContent:"center",background:"transparent",color:"var(--accent)",border:"none",borderBottom:"2px solid transparent",cursor:"pointer"}}>
+              <span style={{display:"flex",flexDirection:"column",gap:4,width:16}}>
+                <span style={{height:2,background:"currentColor",borderRadius:2}}/>
+                <span style={{height:2,background:"currentColor",borderRadius:2}}/>
+                <span style={{height:2,background:"currentColor",borderRadius:2}}/>
+              </span>
+            </button>
             {user&&<div style={{padding:"0 8px",fontSize:10,color:"var(--muted)",fontFamily:"Barlow Condensed",borderLeft:"1px solid var(--border)",whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis",maxWidth:80}}>{user.displayName||user.email?.split("@")[0]}</div>}
           </div>
           <ScoringScreen match={match} onBall={handleBall} onWicket={handleWicket} onUndo={handleUndo} onEndInnings={handleEndInnings} onStumps={t=>setStumpsType(t)} onManualStrikeSwap={doStrikeSwap} onLeave={()=>setShowLeaveConfirm(true)} onChangePlayer={handleChangePlayer} onOpenDeclare={setDeclareDialog}/>
@@ -2794,10 +2813,16 @@ export default function App(){
       )}
       {screen==="scorecard"&&match&&<ScorecardScreen match={match} onBack={()=>setScreen("scoring")}/>}
       {screen==="result"&&match&&<ResultScreen match={{...match,inningsHistory:match.inningsHistory||[]}} onNewMatch={handleNewMatch}/>}
-      {screen==="settings"&&<SettingsScreen onBack={closeSettings} onHistory={()=>{setHistoryReturn("settings");setScreen("history");}} onRules={()=>{setRulesReturn("settings");setScreen("rules");}} onLiveMatches={()=>setShowLiveBrowser(true)} onLogout={handleSignOut} user={user} theme={theme} onThemeChange={setTheme}/>}
-      {screen==="history"&&<HistoryScreen onBack={()=>{const target=historyReturn==="settings"?"settings":match?"scoring":"setup";setHistoryReturn("");setScreen(target);}} onView={r=>{setHistoryMatch(r);setScreen("historycard");}} user={user}/>}
+      {showSettings&&(
+        <div style={{position:"fixed",inset:0,zIndex:900,background:"rgba(0,0,0,0.52)",display:"flex",justifyContent:"flex-end"}} onClick={closeSettings}>
+          <div style={{width:"min(86vw,360px)",height:"100%",background:"var(--bg)",boxShadow:"-18px 0 40px rgba(0,0,0,0.45)",animation:"fadeIn 0.18s ease",overflowY:"auto"}} onClick={e=>e.stopPropagation()}>
+            <SettingsScreen onBack={closeSettings} onHistory={()=>{setHistoryReturn(settingsReturn||screen);setShowSettings(false);setScreen("history");}} onRules={()=>{setRulesReturn(settingsReturn||screen);setShowSettings(false);setScreen("rules");}} onLiveMatches={()=>{setShowSettings(false);setShowLiveBrowser(true);}} onLogout={()=>{setShowSettings(false);handleSignOut();}} user={user} theme={theme} onThemeChange={setTheme}/>
+          </div>
+        </div>
+      )}
+      {screen==="history"&&<HistoryScreen onBack={()=>{const target=historyReturn||(match?"scoring":"setup");setHistoryReturn("");setScreen(target);}} onView={r=>{setHistoryMatch(r);setScreen("historycard");}} user={user}/>}
       {screen==="historycard"&&historyMatch&&<ScorecardScreen match={{teams:historyMatch.teams,batting:0,bowling:1,format:historyMatch.format,ballType:historyMatch.ballType}} onBack={()=>setScreen("history")}/>}
-      {screen==="rules"&&<RulesScreen onBack={()=>{const target=rulesReturn==="settings"?"settings":match?"scoring":"setup";setRulesReturn("");setScreen(target);}}/>}
+      {screen==="rules"&&<RulesScreen onBack={()=>{const target=rulesReturn||(match?"scoring":"setup");setRulesReturn("");setScreen(target);}}/>}
       {showLiveViewer&&<LiveScoreViewer matchId={liveViewId} onClose={()=>setShowLiveViewer(false)}/>}
       {showLiveBrowser&&<LiveMatchesBrowser currentUser={user} onWatch={id=>{setLiveViewId(id);setShowLiveViewer(true);setShowLiveBrowser(false);}} onClose={()=>setShowLiveBrowser(false)}/>}
     </>
