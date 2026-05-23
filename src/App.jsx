@@ -2139,7 +2139,7 @@ function HistoryScreen({onBack,onView,user}){
 }
 
 // ── MAIN APP ──────────────────────────────────────────────────────────────────
-function SettingsScreen({onBack,onHistory,onLogout,user,theme,onThemeChange}){
+function SettingsScreen({onBack,onHistory,onRules,onLiveMatches,onLogout,user,theme,onThemeChange}){
   const ActionButton=({children,onClick,danger=false})=>(
     <button onClick={onClick} style={{width:"100%",padding:"13px 14px",background:danger?"rgba(255,61,90,0.08)":"var(--bg3)",color:danger?"var(--danger)":"var(--text)",border:`1px solid ${danger?"rgba(255,61,90,0.25)":"var(--border)"}`,borderRadius:"var(--rad)",fontFamily:"Barlow Condensed",fontWeight:700,fontSize:14,letterSpacing:1,cursor:"pointer",textAlign:"left"}}>
       {children}
@@ -2164,6 +2164,8 @@ function SettingsScreen({onBack,onHistory,onLogout,user,theme,onThemeChange}){
           <div style={{fontFamily:"Barlow Condensed",fontWeight:700,letterSpacing:2,fontSize:11,color:"var(--muted)",marginBottom:10}}>APP OPTIONS</div>
           <div style={{display:"flex",flexDirection:"column",gap:8}}>
             <ActionButton onClick={onHistory}>MATCH HISTORY</ActionButton>
+            <ActionButton onClick={onLiveMatches}>LIVE MATCHES</ActionButton>
+            <ActionButton onClick={onRules}>CRICKET RULES</ActionButton>
             <ActionButton onClick={onLogout} danger>LOG OUT</ActionButton>
           </div>
         </div>
@@ -2195,6 +2197,7 @@ export default function App(){
   const [theme,setTheme]=useState(()=>localStorage.getItem("cricscan_theme")||"classic");
   const [settingsReturn,setSettingsReturn]=useState("splash");
   const [historyReturn,setHistoryReturn]=useState("");
+  const [rulesReturn,setRulesReturn]=useState("");
 
   useEffect(()=>{
     document.body.dataset.theme=theme;
@@ -2698,8 +2701,6 @@ export default function App(){
       {!authLoading&&screen==="setup"&&(
         <div style={{position:"relative"}}>
           <div style={{position:"absolute",top:16,right:16,zIndex:10,display:"flex",gap:6}}>
-            <button onClick={()=>setScreen("rules")} style={{background:"var(--bg3)",border:"1px solid var(--border)",color:"var(--muted)",borderRadius:"var(--rad)",padding:"6px 10px",fontFamily:"Barlow Condensed",fontWeight:700,fontSize:12,cursor:"pointer"}}>📖</button>
-            <button onClick={()=>setShowLiveBrowser(true)} style={{background:"rgba(57,255,20,0.12)",border:"1px solid rgba(57,255,20,0.4)",color:"var(--accent3)",borderRadius:"var(--rad)",padding:"6px 10px",fontFamily:"Barlow Condensed",fontWeight:700,fontSize:12,cursor:"pointer"}}>📡</button>
             <button onClick={openSettings} style={{background:"var(--bg3)",border:"1px solid var(--border)",color:"var(--accent)",borderRadius:"var(--rad)",padding:"6px 10px",fontFamily:"Barlow Condensed",fontWeight:700,fontSize:12,cursor:"pointer"}}>SET</button>
           </div>
           <SetupScreen onStart={startMatch}/>
@@ -2711,9 +2712,7 @@ export default function App(){
           <div style={{display:"flex",borderBottom:"1px solid var(--border)",background:"var(--bg2)",alignItems:"center"}}>
             <NavBtn active label="SCORE"/>
             <NavBtn onClick={()=>setScreen("scorecard")} label="SCORECARD"/>
-            <NavBtn onClick={()=>setScreen("rules")} label="RULES"/>
             <NavBtn onClick={openSettings} label="SETTINGS"/>
-            <button onClick={()=>setShowLiveBrowser(true)} style={{flex:1,padding:"10px 0",background:"rgba(57,255,20,0.06)",color:"var(--accent3)",border:"none",borderBottom:"2px solid var(--accent3)",fontFamily:"Barlow Condensed",fontWeight:700,fontSize:11,cursor:"pointer"}}>📡</button>
             {user&&<div style={{padding:"0 8px",fontSize:10,color:"var(--muted)",fontFamily:"Barlow Condensed",borderLeft:"1px solid var(--border)",whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis",maxWidth:80}}>{user.displayName||user.email?.split("@")[0]}</div>}
           </div>
           <ScoringScreen match={match} onBall={handleBall} onWicket={handleWicket} onUndo={handleUndo} onEndInnings={handleEndInnings} onStumps={t=>setStumpsType(t)} onManualStrikeSwap={doStrikeSwap} onLeave={()=>setShowLeaveConfirm(true)} onChangePlayer={handleChangePlayer} onOpenDeclare={setDeclareDialog}/>
@@ -2795,10 +2794,10 @@ export default function App(){
       )}
       {screen==="scorecard"&&match&&<ScorecardScreen match={match} onBack={()=>setScreen("scoring")}/>}
       {screen==="result"&&match&&<ResultScreen match={{...match,inningsHistory:match.inningsHistory||[]}} onNewMatch={handleNewMatch}/>}
-      {screen==="settings"&&<SettingsScreen onBack={closeSettings} onHistory={()=>{setHistoryReturn("settings");setScreen("history");}} onLogout={handleSignOut} user={user} theme={theme} onThemeChange={setTheme}/>}
+      {screen==="settings"&&<SettingsScreen onBack={closeSettings} onHistory={()=>{setHistoryReturn("settings");setScreen("history");}} onRules={()=>{setRulesReturn("settings");setScreen("rules");}} onLiveMatches={()=>setShowLiveBrowser(true)} onLogout={handleSignOut} user={user} theme={theme} onThemeChange={setTheme}/>}
       {screen==="history"&&<HistoryScreen onBack={()=>{const target=historyReturn==="settings"?"settings":match?"scoring":"setup";setHistoryReturn("");setScreen(target);}} onView={r=>{setHistoryMatch(r);setScreen("historycard");}} user={user}/>}
       {screen==="historycard"&&historyMatch&&<ScorecardScreen match={{teams:historyMatch.teams,batting:0,bowling:1,format:historyMatch.format,ballType:historyMatch.ballType}} onBack={()=>setScreen("history")}/>}
-      {screen==="rules"&&<RulesScreen onBack={()=>setScreen(match?"scoring":"setup")}/>}
+      {screen==="rules"&&<RulesScreen onBack={()=>{const target=rulesReturn==="settings"?"settings":match?"scoring":"setup";setRulesReturn("");setScreen(target);}}/>}
       {showLiveViewer&&<LiveScoreViewer matchId={liveViewId} onClose={()=>setShowLiveViewer(false)}/>}
       {showLiveBrowser&&<LiveMatchesBrowser currentUser={user} onWatch={id=>{setLiveViewId(id);setShowLiveViewer(true);setShowLiveBrowser(false);}} onClose={()=>setShowLiveBrowser(false)}/>}
     </>
