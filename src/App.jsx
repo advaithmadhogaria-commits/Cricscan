@@ -364,8 +364,8 @@ function CoinTossScreen({ team1, team2, onComplete }) {
       battingFirst = c === "bat" ? otherTeam : callerTeam;
     }
     const winnerName = won ? [team1, team2][callerTeam] : [team1, team2][otherTeam];
-    const tossMsg = `${winnerName} won the toss and elected to ${won ? (c === "bat" ? "bat" : "bowl") : (c === "bat" ? "bowl" : "bat")} first`;
-    onComplete({ tossWinner: won ? callerTeam : otherTeam, tossChoice: won ? c : (c === "bat" ? "bowl" : "bat"), tossMsg, battingFirst });
+    const tossMsg = `${winnerName} won the toss and elected to ${c === "bat" ? "bat" : "bowl"} first`;
+    onComplete({ tossWinner: won ? callerTeam : otherTeam, tossChoice: c, tossMsg, battingFirst });
   };
 
   return (
@@ -1109,7 +1109,7 @@ function SetupScreen({onStart}){
                   <button onClick={()=>setShowToss(true)} style={{width:"100%",padding:"14px 0",background:"linear-gradient(135deg,rgba(244,201,93,0.15),rgba(244,201,93,0.05))",color:"var(--gold)",border:"2px solid rgba(244,201,93,0.4)",borderRadius:"var(--rad2)",fontFamily:"Orbitron",fontWeight:700,fontSize:14,cursor:"pointer",letterSpacing:2}}>
                     🪙 FLIP THE COIN
                   </button>
-                  <div style={{textAlign:"center",color:"var(--muted)",fontSize:11,marginTop:6,fontFamily:"Barlow Condensed"}}>Tap to do the toss — or skip and start directly</div>
+                  <div style={{textAlign:"center",color:"var(--gold)",fontSize:11,marginTop:6,fontFamily:"Barlow Condensed",fontWeight:700}}>Toss is required before starting the match</div>
                 </div>
               )}
             </div>
@@ -1130,19 +1130,19 @@ function SetupScreen({onStart}){
             {/* Buttons */}
             <div style={{display:"flex",gap:8,marginBottom:10}}>
               <button onClick={()=>setStep(0)} style={{flex:1,padding:"13px 0",background:"var(--bg3)",color:"var(--muted)",border:"1px solid var(--border)",borderRadius:"var(--rad)",fontFamily:"Barlow Condensed",fontWeight:700,fontSize:14,cursor:"pointer"}}>← BACK</button>
-              <button onClick={()=>onStart({
+              <button disabled={!tossResult} onClick={()=>tossResult&&onStart({
                   team1,team2,overs:format==="test"?9999:overs,format,ballType,
                   players1:players1.slice(0,numPlayers).filter(Boolean),players2:players2.slice(0,numPlayers).filter(Boolean),
                   captain1,captain2,wk1,wk2,
-                  tossWinner:tossResult?.tossWinner??0,
-                  tossChoice:tossResult?.tossChoice??"bat",
-                  tossMsg:tossResult?.tossMsg??"",
-                  battingFirst:tossResult?.battingFirst??0,
+                  tossWinner:tossResult.tossWinner,
+                  tossChoice:tossResult.tossChoice,
+                  tossMsg:tossResult.tossMsg,
+                  battingFirst:tossResult.battingFirst,
                   isPublic,
                   numPlayers
                 })}
-                style={{flex:2,padding:"13px 0",background:"linear-gradient(135deg,var(--accent),#43d84e)",color:"#000",fontFamily:"Orbitron",fontWeight:700,fontSize:13,letterSpacing:2,border:"none",borderRadius:"var(--rad)",cursor:"pointer",animation:"pulse-border 2s infinite"}}>
-                START MATCH ▶
+                style={{flex:2,padding:"13px 0",background:tossResult?"linear-gradient(135deg,var(--accent),#43d84e)":"var(--bg3)",color:tossResult?"#000":"var(--muted)",fontFamily:"Orbitron",fontWeight:700,fontSize:13,letterSpacing:2,border:"none",borderRadius:"var(--rad)",cursor:tossResult?"pointer":"not-allowed",animation:tossResult?"pulse-border 2s infinite":"none"}}>
+                {tossResult?"START MATCH ▶":"DO TOSS FIRST"}
               </button>
             </div>
             <div style={{display:"flex",gap:8}}>
@@ -1157,155 +1157,6 @@ function SetupScreen({onStart}){
 }
 
 // ── PITCH MAP ZONE SETUP ─────────────────────────────────────────────────────
-function PitchMapSetup({ onDone, onSkip }) {
-  const [zones, setZones] = useState([
-    { id: 0, label: "SIX", runs: 6, color: "#39ff14", x: 5, y: 5, w: 90, h: 12 },
-    { id: 1, label: "4 (OFF)", runs: 4, color: "#f4c95d", x: 5, y: 18, w: 42, h: 14 },
-    { id: 2, label: "4 (LEG)", runs: 4, color: "#f4c95d", x: 53, y: 18, w: 42, h: 14 },
-    { id: 3, label: "3 RUNS", runs: 3, color: "#7CFF6B", x: 5, y: 33, w: 42, h: 14 },
-    { id: 4, label: "3 RUNS", runs: 3, color: "#7CFF6B", x: 53, y: 33, w: 42, h: 14 },
-    { id: 5, label: "2 RUNS", runs: 2, color: "#ff6b35", x: 15, y: 48, w: 32, h: 12 },
-    { id: 6, label: "2 RUNS", runs: 2, color: "#ff6b35", x: 53, y: 48, w: 32, h: 12 },
-    { id: 7, label: "1 RUN", runs: 1, color: "#e8f4f8", x: 25, y: 61, w: 20, h: 12 },
-    { id: 8, label: "1 RUN", runs: 1, color: "#e8f4f8", x: 55, y: 61, w: 20, h: 12 },
-    { id: 9, label: "DOT", runs: 0, color: "#4a6278", x: 35, y: 74, w: 30, h: 14 },
-  ]);
-  const [editing, setEditing] = useState(null);
-
-  const updateZone = (id, field, val) => {
-    setZones(z => z.map(zone => zone.id === id ? { ...zone, [field]: val } : zone));
-  };
-
-  return (
-    <div style={{ minHeight: "100vh", background: "var(--bg)", display: "flex", flexDirection: "column", padding: 16 }}>
-      <div style={{ fontFamily: "Orbitron", color: "var(--accent)", fontSize: 14, marginBottom: 6, letterSpacing: 2 }}>🏏 PITCH MAP SETUP</div>
-      <div style={{ color: "var(--muted)", fontSize: 12, marginBottom: 14, lineHeight: 1.5 }}>
-        Tap any zone on the pitch map during scoring to instantly record runs. Customise zones below.
-      </div>
-
-      {/* Pitch map preview */}
-      <div style={{ position: "relative", width: "100%", paddingBottom: "95%", background: "linear-gradient(180deg,#1a3a1a 0%,#2d5a1b 40%,#3a7a20 70%,#2d5a1b 100%)", borderRadius: 12, border: "2px solid var(--border)", marginBottom: 14, overflow: "hidden" }}>
-        {/* Pitch strip */}
-        <div style={{ position: "absolute", left: "38%", top: "15%", width: "24%", height: "70%", background: "#c8a96e", borderRadius: 4, border: "1px solid #a08050" }} />
-        {/* Crease lines */}
-        <div style={{ position: "absolute", left: "35%", top: "22%", width: "30%", height: "2px", background: "rgba(255,255,255,0.6)" }} />
-        <div style={{ position: "absolute", left: "35%", top: "76%", width: "30%", height: "2px", background: "rgba(255,255,255,0.6)" }} />
-        {/* Stumps */}
-        <div style={{ position: "absolute", left: "48%", top: "23%", width: "4%", height: "8px", background: "#fff", borderRadius: 1 }} />
-        <div style={{ position: "absolute", left: "48%", top: "69%", width: "4%", height: "8px", background: "#fff", borderRadius: 1 }} />
-        {/* 30-yard circle */}
-        <div style={{ position: "absolute", left: "15%", top: "20%", width: "70%", height: "60%", borderRadius: "50%", border: "1px dashed rgba(255,255,255,0.3)" }} />
-
-        {/* Zone overlays */}
-        {zones.map(z => (
-          <div key={z.id} onClick={() => setEditing(editing === z.id ? null : z.id)}
-            style={{ position: "absolute", left: `${z.x}%`, top: `${z.y}%`, width: `${z.w}%`, height: `${z.h}%`,
-              background: `${z.color}22`, border: `2px solid ${z.color}88`,
-              borderRadius: 6, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer",
-              transition: "all 0.15s", boxShadow: editing === z.id ? `0 0 12px ${z.color}` : "none" }}>
-            <span style={{ fontFamily: "Orbitron", fontSize: 9, fontWeight: 700, color: z.color, textShadow: "0 0 6px #000" }}>{z.label}</span>
-          </div>
-        ))}
-      </div>
-
-      {/* Edit selected zone */}
-      {editing !== null && (
-        <div style={{ background: "var(--card)", border: "1px solid var(--accent)", borderRadius: "var(--rad)", padding: 12, marginBottom: 12, animation: "fadeInUp 0.2s ease" }}>
-          <div style={{ fontFamily: "Barlow Condensed", color: "var(--accent)", fontSize: 12, letterSpacing: 2, marginBottom: 8 }}>
-            EDITING: {zones.find(z => z.id === editing)?.label}
-          </div>
-          <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-            <span style={{ color: "var(--muted)", fontSize: 12, fontFamily: "Barlow Condensed" }}>Runs:</span>
-            {[0, 1, 2, 3, 4, 6].map(r => (
-              <button key={r} onClick={() => updateZone(editing, "runs", r)}
-                style={{ width: 32, height: 32, background: zones.find(z=>z.id===editing)?.runs===r ? "var(--accent)" : "var(--bg3)",
-                  color: zones.find(z=>z.id===editing)?.runs===r ? "#000" : "var(--text)",
-                  border: `1px solid ${zones.find(z=>z.id===editing)?.runs===r?"var(--accent)":"var(--border)"}`,
-                  borderRadius: "var(--rad)", fontFamily: "Orbitron", fontWeight: 700, fontSize: 13, cursor: "pointer" }}>{r===0?"•":r}</button>
-            ))}
-          </div>
-        </div>
-      )}
-
-      <div style={{ color: "var(--muted)", fontSize: 11, fontFamily: "Barlow Condensed", marginBottom: 12, textAlign: "center" }}>
-        Tap a zone to edit its run value · Zones auto-saved for this match
-      </div>
-
-      <div style={{ display: "flex", gap: 8 }}>
-        <button onClick={onSkip} style={{ flex: 1, padding: 11, background: "var(--bg3)", color: "var(--muted)", border: "1px solid var(--border)", borderRadius: "var(--rad)", fontFamily: "Barlow Condensed", fontWeight: 700, fontSize: 13, cursor: "pointer" }}>Skip →</button>
-        <button onClick={() => onDone(zones)} style={{ flex: 2, padding: 11, background: "var(--accent)", color: "#000", border: "none", borderRadius: "var(--rad)", fontFamily: "Orbitron", fontWeight: 700, fontSize: 12, cursor: "pointer", letterSpacing: 1 }}>USE THIS MAP ✓</button>
-      </div>
-    </div>
-  );
-}
-
-// ── PITCH MAP SCORER (replaces CameraTracker) ─────────────────────────────────
-const DEFAULT_ZONES = [
-  { id: 0, label: "SIX", runs: 6, color: "#39ff14", x: 5, y: 5, w: 90, h: 12 },
-  { id: 1, label: "4 (OFF)", runs: 4, color: "#f4c95d", x: 5, y: 18, w: 42, h: 14 },
-  { id: 2, label: "4 (LEG)", runs: 4, color: "#f4c95d", x: 53, y: 18, w: 42, h: 14 },
-  { id: 3, label: "3 RUNS", runs: 3, color: "#7CFF6B", x: 5, y: 33, w: 42, h: 14 },
-  { id: 4, label: "3 RUNS", runs: 3, color: "#7CFF6B", x: 53, y: 33, w: 42, h: 14 },
-  { id: 5, label: "2 RUNS", runs: 2, color: "#ff6b35", x: 15, y: 48, w: 32, h: 12 },
-  { id: 6, label: "2 RUNS", runs: 2, color: "#ff6b35", x: 53, y: 48, w: 32, h: 12 },
-  { id: 7, label: "1 RUN", runs: 1, color: "#e8f4f8", x: 25, y: 61, w: 20, h: 12 },
-  { id: 8, label: "1 RUN", runs: 1, color: "#e8f4f8", x: 55, y: 61, w: 20, h: 12 },
-  { id: 9, label: "DOT", runs: 0, color: "#4a6278", x: 35, y: 74, w: 30, h: 14 },
-];
-
-function PitchMapScorer({ zones, onDetect, active }) {
-  const [lastHit, setLastHit] = useState(null);
-  const activeZones = (zones && zones.length > 0) ? zones : DEFAULT_ZONES;
-
-  const handleZoneTap = (zone) => {
-    setLastHit(zone.id);
-    onDetect(zone.runs);
-    setTimeout(() => setLastHit(null), 800);
-  };
-
-  if (!active) return null;
-
-  return (
-    <div style={{ marginBottom: 10 }}>
-      <div style={{ fontSize: 11, color: "var(--accent)", fontFamily: "Barlow Condensed", fontWeight: 700, letterSpacing: 2, marginBottom: 8, textAlign: "center" }}>
-        🏏 TAP WHERE THE BALL LANDED
-      </div>
-
-      {/* Pitch map */}
-      <div style={{ position: "relative", width: "100%", paddingBottom: "95%", background: "linear-gradient(180deg,#1a3a1a 0%,#2d5a1b 40%,#3a7a20 70%,#2d5a1b 100%)", borderRadius: 12, border: "1px solid var(--border)", overflow: "hidden" }}>
-        {/* Pitch strip */}
-        <div style={{ position: "absolute", left: "38%", top: "15%", width: "24%", height: "70%", background: "#c8a96e", borderRadius: 4, border: "1px solid #a08050" }} />
-        <div style={{ position: "absolute", left: "35%", top: "22%", width: "30%", height: "2px", background: "rgba(255,255,255,0.6)" }} />
-        <div style={{ position: "absolute", left: "35%", top: "76%", width: "30%", height: "2px", background: "rgba(255,255,255,0.6)" }} />
-        <div style={{ position: "absolute", left: "48%", top: "23%", width: "4%", height: "8px", background: "#fff", borderRadius: 1 }} />
-        <div style={{ position: "absolute", left: "48%", top: "69%", width: "4%", height: "8px", background: "#fff", borderRadius: 1 }} />
-        <div style={{ position: "absolute", left: "15%", top: "20%", width: "70%", height: "60%", borderRadius: "50%", border: "1px dashed rgba(255,255,255,0.2)" }} />
-
-        {/* Tappable zones */}
-        {activeZones.map(z => (
-          <div key={z.id} onClick={() => handleZoneTap(z)}
-            style={{ position: "absolute", left: `${z.x}%`, top: `${z.y}%`, width: `${z.w}%`, height: `${z.h}%`,
-              background: lastHit === z.id ? `${z.color}55` : `${z.color}18`,
-              border: `2px solid ${lastHit === z.id ? z.color : z.color+"55"}`,
-              borderRadius: 6, display: "flex", alignItems: "center", justifyContent: "center",
-              cursor: "pointer", transition: "all 0.1s",
-              transform: lastHit === z.id ? "scale(1.05)" : "scale(1)",
-              boxShadow: lastHit === z.id ? `0 0 16px ${z.color}` : "none" }}>
-            <span style={{ fontFamily: "Orbitron", fontSize: 9, fontWeight: 700, color: lastHit === z.id ? z.color : z.color+"99", textShadow: "0 0 6px #000" }}>
-              {lastHit === z.id ? `+${z.runs}` : z.label}
-            </span>
-          </div>
-        ))}
-      </div>
-
-      <div style={{ textAlign: "center", fontSize: 10, color: "var(--muted)", fontFamily: "Barlow Condensed", marginTop: 5, letterSpacing: 1 }}>
-        Tap a zone → runs recorded instantly
-      </div>
-    </div>
-  );
-}
-
-// ── BATTER CHANGE DIALOG (shown after wicket) ────────────────────────────────
 function BatterChangeDialog({title,players,currentStrikerIdx,currentNonStrikerIdx,showBowlerChange,bowlerPlayers,currentBowlerName,onConfirm,onCancel}){
   const [strikerIdx,setStrikerIdx]=useState(currentStrikerIdx);
   const [nonStrikerIdx,setNonStrikerIdx]=useState(currentNonStrikerIdx);
@@ -1414,7 +1265,6 @@ function ScoringScreen({match,onBall,onWicket,onUndo,onEndInnings,onStumps,onMan
   const runsNeeded=target?Math.max(0,target-bt.score):null;
   const currentOver=bt.overs?.[bt.overs.length-1]||[];
 
-  const [showCamera,setShowCamera]=useState(false);
   const [notif,setNotif]=useState(null);
   const [extraType,setExtraType]=useState(null);
   const [showMenu,setShowMenu]=useState(false);
@@ -1546,12 +1396,6 @@ function ScoringScreen({match,onBall,onWicket,onUndo,onEndInnings,onStumps,onMan
 
       {/* ── CONTROLS ── */}
       <div style={{flex:1,overflowY:"auto",padding:"12px 14px 16px"}}>
-
-        {/* Pitch Map */}
-        <button onClick={()=>setShowCamera(s=>!s)} style={{width:"100%",padding:"9px 0",marginBottom:10,background:showCamera?"rgba(255,255,255,0.06)":"var(--bg3)",color:"var(--accent)",border:`1px solid ${showCamera?"var(--accent)":"var(--border)"}`,borderRadius:"var(--rad)",fontFamily:"Barlow Condensed",fontWeight:700,fontSize:13,letterSpacing:0.5,cursor:"pointer"}}>
-          {showCamera?"🏏 HIDE PITCH MAP":"🏏 SHOW PITCH MAP"}
-        </button>
-        {showCamera&&<PitchMapScorer zones={match.zones} onDetect={r=>{if(r!=null){handleRun(r,"camera");}}} active={showCamera}/>}
 
         {/* Extra mode banner */}
         {extraType&&(
@@ -1701,22 +1545,24 @@ function WicketDialog({batters,fieldingTeam,onConfirm,onCancel}){
 }
 
 // ── BOWLER SELECT ─────────────────────────────────────────────────────────────
-function BowlerSelectDialog({players,currentBowler,onSelect}){
+function BowlerSelectDialog({players,currentBowlerIdx,onSelect}){
   const [sel,setSel]=useState(null);
+  const options=(players||[]).map((p,idx)=>({...p,idx})).filter(p=>p.idx!==currentBowlerIdx);
   return (
     <div style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.9)",display:"flex",alignItems:"center",justifyContent:"center",zIndex:150,padding:16}}>
       <div style={{background:"var(--card)",border:"1px solid var(--accent2)",borderRadius:"var(--rad2)",padding:20,width:"100%",maxWidth:360,animation:"fadeInUp 0.25s ease"}}>
         <div style={{fontFamily:"Orbitron",color:"var(--accent2)",fontSize:12,marginBottom:4,letterSpacing:2}}>NEW OVER</div>
         <div style={{fontFamily:"Orbitron",color:"var(--accent2)",fontSize:14,marginBottom:14,letterSpacing:2}}>SELECT BOWLER</div>
         <div style={{maxHeight:260,overflowY:"auto"}}>
-          {players.filter(p=>p.name!==currentBowler).map((p,i)=>(
-            <div key={i} onClick={()=>setSel(p.name)} style={{padding:"11px 14px",marginBottom:6,background:sel===p.name?"rgba(255,107,53,0.15)":"var(--bg3)",border:`1px solid ${sel===p.name?"var(--accent2)":"var(--border)"}`,borderRadius:"var(--rad)",cursor:"pointer",display:"flex",justifyContent:"space-between",alignItems:"center"}}>
-              <span style={{fontFamily:"Barlow Condensed",fontSize:15,color:sel===p.name?"var(--accent2)":"var(--text)",fontWeight:sel===p.name?700:400}}>{p.name}</span>
+          {options.map(p=>(
+            <div key={p.idx} onClick={()=>setSel(p.idx)} style={{padding:"11px 14px",marginBottom:6,background:sel===p.idx?"rgba(255,107,53,0.15)":"var(--bg3)",border:`1px solid ${sel===p.idx?"var(--accent2)":"var(--border)"}`,borderRadius:"var(--rad)",cursor:"pointer",display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+              <span style={{fontFamily:"Barlow Condensed",fontSize:15,color:sel===p.idx?"var(--accent2)":"var(--text)",fontWeight:sel===p.idx?700:400}}>{p.name}</span>
               <span style={{color:"var(--muted)",fontSize:12,fontFamily:"Barlow Condensed"}}>{overStr(p.ballsBowled||0)}ov · {p.wickets||0}/{p.runsConceded||0}</span>
             </div>
           ))}
+          {!options.length&&<div style={{color:"var(--muted)",fontSize:13,textAlign:"center",padding:"12px 0",fontFamily:"Barlow Condensed"}}>No alternate bowler available.</div>}
         </div>
-        <button onClick={()=>sel&&onSelect(sel)} disabled={!sel} style={{width:"100%",marginTop:10,padding:11,background:sel?"var(--accent2)":"var(--bg3)",color:sel?"#fff":"var(--muted)",border:"none",borderRadius:"var(--rad)",fontFamily:"Orbitron",fontWeight:700,fontSize:12,cursor:sel?"pointer":"default",letterSpacing:1}}>BOWL THIS OVER ▶</button>
+        <button onClick={()=>sel!=null&&onSelect(sel)} disabled={sel==null} style={{width:"100%",marginTop:10,padding:11,background:sel!=null?"var(--accent2)":"var(--bg3)",color:sel!=null?"#fff":"var(--muted)",border:"none",borderRadius:"var(--rad)",fontFamily:"Orbitron",fontWeight:700,fontSize:12,cursor:sel!=null?"pointer":"default",letterSpacing:1}}>BOWL THIS OVER ▶</button>
       </div>
     </div>
   );
@@ -2305,14 +2151,16 @@ export default function App(){
     const bf = battingFirst_param != null ? battingFirst_param : (tossChoice==="bat"?tossWinner:1-tossWinner);
     const bowlingFirst=1-bf;
     const finalTossMsg = tossMsg || `${[team1,team2][tossWinner]} won the toss and elected to ${tossChoice} first`;
+    const battingTeam=[t0,t1][bf];
+    const bowlingTeam=[t0,t1][bowlingFirst];
     const newMatch={teams:[t0,t1],overs,format,ballType,
       batting:bf,bowling:bowlingFirst,inning:0,
       toss:finalTossMsg,
-      striker:{...t0.players[0]},nonStriker:{...t0.players[1]},strikerIdx:0,nonStrikerIdx:1,nextBatterIdx:2,
-      currentBowler:{...t1.players[0]},currentBowlerIdx:0,history:[],zones:[],
+      striker:{...battingTeam.players[0]},nonStriker:{...battingTeam.players[1]},strikerIdx:0,nonStrikerIdx:1,nextBatterIdx:2,
+      currentBowler:{...bowlingTeam.players[0]},currentBowlerIdx:0,history:[],
       matchId:"match_"+Date.now(),isPublic,numPlayers};
     setMatch(newMatch);
-    setScreen("camera");
+    setScreen("scoring");
   },[]);
 
   const addComm=(nm,text)=>{const bt=nm.teams[nm.batting];if(!bt.commentary)bt.commentary=[];bt.commentary.push(`${overStr(bt.balls)} · ${text}`);};
@@ -2342,7 +2190,7 @@ export default function App(){
         }
 
         // Runs to batter
-        if(type==="normal"||type==="camera"){
+        if(type==="normal"){
           striker.runs+=runs;
           if(runs===4)striker.fours++;
           if(runs===6)striker.sixes++;
@@ -2578,7 +2426,7 @@ export default function App(){
         const p=nm.teams[nb].players;
         nm.striker={...p[0]};nm.strikerIdx=0;
         nm.nonStriker={...p[1]};nm.nonStrikerIdx=1;nm.nextBatterIdx=2;
-        nm.currentBowler={...nm.teams[nw].players[0]};nm.currentBowlerIdx=0;
+        nm.currentBowler={};nm.currentBowlerIdx=null;
         nm.needBowler=true;
         nm.inningsJustEnded=false;
         return nm;
@@ -2623,8 +2471,8 @@ export default function App(){
     });
   };
 
-  const confirmBowler=name=>{
-    setMatch(m=>{const nm=JSON.parse(JSON.stringify(m));const idx=nm.teams[nm.bowling].players.findIndex(p=>p.name===name);if(idx>=0){nm.currentBowler={...nm.teams[nm.bowling].players[idx]};nm.currentBowlerIdx=idx;}nm.needBowler=false;return nm;});
+  const confirmBowler=idx=>{
+    setMatch(m=>{const nm=JSON.parse(JSON.stringify(m));const bowler=nm.teams[nm.bowling].players[idx];if(bowler){nm.currentBowler={...bowler};nm.currentBowlerIdx=idx;}nm.needBowler=false;return nm;});
     setShowBowlerSelect(false);
   };
 
@@ -2673,8 +2521,8 @@ export default function App(){
       nm.striker = {...p[0]}; nm.strikerIdx = 0;
       nm.nonStriker = {...p[1]}; nm.nonStrikerIdx = 1;
       nm.nextBatterIdx = 2;
-      nm.currentBowler = {...nm.teams[nw].players[0]};
-      nm.currentBowlerIdx = 0;
+      nm.currentBowler = {};
+      nm.currentBowlerIdx = null;
       nm.needBowler = true; // ask for opening bowler
       nm.pendingStrikeSwap = false;
       return nm;
@@ -2732,7 +2580,6 @@ export default function App(){
           <SetupScreen onStart={startMatch}/>
         </div>
       )}
-      {screen==="camera"&&<PitchMapSetup onDone={z=>{setMatch(m=>({...m,zones:z}));setScreen("scoring");}} onSkip={()=>setScreen("scoring")}/>}
       {screen==="scoring"&&match&&(
         <>
           <div style={{display:"flex",borderBottom:"1px solid var(--border)",background:"var(--bg2)",alignItems:"center"}}>
@@ -2792,7 +2639,7 @@ export default function App(){
             />
           )}
           {showWicket&&match?.striker&&match?.nonStriker&&<WicketDialog batters={[match.striker,match.nonStriker].filter(Boolean)} fieldingTeam={(match.teams[match.bowling]?.players||[]).filter(Boolean)} onConfirm={confirmWicket} onCancel={()=>setShowWicket(false)}/>}
-          {showBowlerSelect&&<BowlerSelectDialog players={match.teams[match.bowling].players} currentBowler={match.currentBowler?.name} onSelect={confirmBowler}/>}
+          {showBowlerSelect&&<BowlerSelectDialog players={match.teams[match.bowling].players} currentBowlerIdx={match.currentBowlerIdx} onSelect={confirmBowler}/>}
           {showStrikeSwap&&<StrikeSwapDialog striker={match.striker} nonStriker={match.nonStriker} onConfirm={()=>{doStrikeSwap();setShowStrikeSwap(false);}} onCancel={()=>{cancelStrikeSwap();setShowStrikeSwap(false);}}/>}
           {stumpsType&&<StumpsDialog type={stumpsType} onResume={()=>{setStumpsType(null);}} onEnd={()=>{setStumpsType(null);setShowInningsBreak(false);startNextInnings();}}/>}
           {showBatterChange&&match&&(
