@@ -7,21 +7,24 @@ const FontLink = () => (
     @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Saira+Condensed:wght@500;600;700;800&family=Sora:wght@600;700;800&display=swap');
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     :root {
-      --bg:#06110d; --bg2:#0b1a13; --bg3:#10281d; --card:#0f2d20;
-      --border:#2f5d47; --border2:#4a8368;
-      --accent:#7CFF6B; --accent-dim:#43d84e;
-      --accent2:#ff7a45; --accent3:#5fd8ff;
+      --bg:#07110d; --bg2:#0d1b15; --bg3:#13251c; --card:#10221a;
+      --border:#254233; --border2:#355946;
+      --accent:#6ee76a; --accent-dim:#35b85b;
+      --accent2:#f37a45; --accent3:#52bdd6;
       --gold:#f4c95d; --gold2:#c9972c;
-      --danger:#ff4d6d; --purple:#9f7aea;
-      --text:#f8fff5; --text2:#d9f7d0;
-      --muted:#a9c79e; --muted2:#4e7047;
-      --rad:8px; --rad2:14px; --rad3:20px;
+      --danger:#ef4b62; --purple:#8d7cf0;
+      --text:#f4fbf6; --text2:#d5e5da;
+      --muted:#9db3a4; --muted2:#516d5b;
+      --shadow:0 14px 34px rgba(0,0,0,0.28);
+      --shadow-soft:0 8px 22px rgba(0,0,0,0.2);
+      --surface-grad:linear-gradient(180deg,rgba(255,255,255,0.035),rgba(255,255,255,0));
+      --rad:8px; --rad2:12px; --rad3:18px;
     }
     body[data-theme="classic"] {
-      --bg:#06110d; --bg2:#0b1a13; --bg3:#10281d; --card:#0f2d20;
-      --border:#2f5d47; --border2:#4a8368; --accent:#7CFF6B; --accent-dim:#43d84e;
+      --bg:#07110d; --bg2:#0d1b15; --bg3:#13251c; --card:#10221a;
+      --border:#254233; --border2:#355946; --accent:#6ee76a; --accent-dim:#35b85b;
       --accent2:#ff7a45; --accent3:#5fd8ff; --gold:#f4c95d; --gold2:#c9972c;
-      --text:#f8fff5; --text2:#d9f7d0; --muted:#a9c79e; --muted2:#4e7047;
+      --text:#f4fbf6; --text2:#d5e5da; --muted:#9db3a4; --muted2:#516d5b;
     }
     body[data-theme="stadium"] {
       --bg:#05070d; --bg2:#0a0f1a; --bg3:#111827; --card:#101725;
@@ -45,8 +48,8 @@ const FontLink = () => (
     body {
       min-height:100vh;
       background:
-        radial-gradient(circle at 50% -12%, rgba(124,255,107,0.24), transparent 34%),
-        linear-gradient(180deg,#0a1d10 0%,#0a1710 48%,#050806 100%);
+        radial-gradient(circle at 50% -14%, color-mix(in srgb,var(--accent) 18%, transparent), transparent 32%),
+        linear-gradient(180deg,var(--bg2) 0%,var(--bg) 54%,#030604 100%);
       color:var(--text);
       font-family:"Manrope",sans-serif;
       overflow-x:hidden;
@@ -59,10 +62,10 @@ const FontLink = () => (
       z-index:-2;
       pointer-events:none;
       background:
-        linear-gradient(115deg,rgba(124,255,107,0.12) 0 12%,transparent 12% 24%,rgba(244,201,93,0.055) 24% 36%,transparent 36% 48%),
-        radial-gradient(circle at 18% 8%,rgba(124,255,107,0.16),transparent 30%),
-        radial-gradient(circle at 85% 0%,rgba(255,122,69,0.1),transparent 28%),
-        linear-gradient(180deg,#08140e 0%,#07100c 52%,#030604 100%);
+        linear-gradient(115deg,rgba(255,255,255,0.035) 0 12%,transparent 12% 24%,rgba(244,201,93,0.035) 24% 36%,transparent 36% 48%),
+        radial-gradient(circle at 18% 8%,color-mix(in srgb,var(--accent) 10%, transparent),transparent 30%),
+        radial-gradient(circle at 85% 0%,color-mix(in srgb,var(--accent3) 8%, transparent),transparent 28%),
+        linear-gradient(180deg,var(--bg2) 0%,var(--bg) 52%,#030604 100%);
       background-size:260px 260px,100% 100%,100% 100%,100% 100%;
     }
     body::after {
@@ -72,22 +75,22 @@ const FontLink = () => (
       z-index:-1;
       pointer-events:none;
       background:
-        linear-gradient(rgba(236,255,246,0.035) 1px,transparent 1px),
-        linear-gradient(90deg,rgba(236,255,246,0.025) 1px,transparent 1px);
+        linear-gradient(rgba(236,255,246,0.018) 1px,transparent 1px),
+        linear-gradient(90deg,rgba(236,255,246,0.014) 1px,transparent 1px);
       background-size:28px 28px;
       mask-image:linear-gradient(to bottom,rgba(0,0,0,0.75),transparent 80%);
     }
     #root{min-height:100vh;background:#06110d}
-    button{border-radius:12px!important}
-    input,select{border-radius:12px!important}
+    button{border-radius:10px!important;transition:background .16s ease,border-color .16s ease,color .16s ease,transform .1s ease,box-shadow .16s ease}
+    input,select{border-radius:10px!important}
     ::selection{background:rgba(124,255,107,0.3);color:var(--text)}
     ::-webkit-scrollbar{width:4px} ::-webkit-scrollbar-track{background:var(--bg2)} ::-webkit-scrollbar-thumb{background:linear-gradient(var(--accent),var(--gold));border-radius:2px}
-    .glow{text-shadow:0 0 18px rgba(124,255,107,0.85),0 0 44px rgba(124,255,107,0.28)}
-    .glow-gold{text-shadow:0 0 16px var(--gold),0 0 36px rgba(244,201,93,0.26)}
-    .glow-green{text-shadow:0 0 16px var(--accent),0 0 38px rgba(124,255,107,0.3)}
-    .glow-o{text-shadow:0 0 14px var(--accent2)}
-    .card-glow{box-shadow:0 0 0 1px var(--border),0 14px 34px rgba(0,0,0,0.48),inset 0 1px 0 rgba(255,255,255,0.05)}
-    .card-glow-accent{box-shadow:0 0 0 1px var(--accent-dim),0 12px 32px rgba(124,255,107,0.14),inset 0 1px 0 rgba(124,255,107,0.08)}
+    .glow{text-shadow:0 0 16px color-mix(in srgb,var(--accent) 52%, transparent)}
+    .glow-gold{text-shadow:0 0 14px color-mix(in srgb,var(--gold) 45%, transparent)}
+    .glow-green{text-shadow:0 0 14px color-mix(in srgb,var(--accent) 42%, transparent)}
+    .glow-o{text-shadow:0 0 12px color-mix(in srgb,var(--accent2) 36%, transparent)}
+    .card-glow{box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,0.045)}
+    .card-glow-accent{box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 55%, transparent),var(--shadow-soft),inset 0 1px 0 rgba(255,255,255,0.05)}
     .grad-text{background:linear-gradient(135deg,var(--accent) 0%,var(--accent3) 55%,var(--gold) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
     .grad-text-gold{background:linear-gradient(135deg,var(--gold) 0%,var(--accent2) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
     .glass{background:rgba(16,37,28,0.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
@@ -102,6 +105,7 @@ const FontLink = () => (
     @keyframes shimmer{0%{background-position:200% center}100%{background-position:-200% center}}
     @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
     @keyframes score-pop{0%{transform:scale(1)}40%{transform:scale(1.18)}100%{transform:scale(1)}}
+    @keyframes drawerIn{from{transform:translateX(100%)}to{transform:translateX(0)}}
     .blink{animation:blink 1.4s infinite}
     .bounce-in{animation:bounce-in 0.4s cubic-bezier(0.175,0.885,0.32,1.275) forwards}
     .float{animation:float 3s ease-in-out infinite}
@@ -109,11 +113,13 @@ const FontLink = () => (
     .pulse{animation:pulse-glow 2s infinite}
     .pulse-gold{animation:pulse-gold 2s infinite}
     button:active{transform:scale(0.96);transition:transform 0.1s}
+    @media (hover:hover){button:hover{filter:brightness(1.08);box-shadow:0 8px 22px rgba(0,0,0,0.18)}}
     input,select{outline:none;appearance:none;-webkit-appearance:none}
     input:focus,select:focus{border-color:var(--accent)!important;box-shadow:0 0 0 2px rgba(124,255,107,0.18)}
     [style*="Orbitron"],[style*="Bebas Neue"]{font-family:"Sora",sans-serif!important}
     [style*="Barlow Condensed"],[style*="Rajdhani"],[style*="DM Sans"],[style*="Space Mono"]{font-family:"Saira Condensed",sans-serif!important}
     button,input,select{font-family:"Saira Condensed",sans-serif}
+    *{letter-spacing:0!important}
   `}</style>
 );
 
@@ -127,14 +133,14 @@ function mkTeam(name,playerNames){ return {name,players:playerNames.map(mkPlayer
 
 // ── Shared UI ─────────────────────────────────────────────────────────────────
 const Card = ({title,children,style={}}) => (
-  <div style={{background:"var(--card)",border:"1px solid var(--border)",borderRadius:"var(--rad2)",padding:16,...style}}>
+  <div style={{background:"var(--surface-grad),var(--card)",border:"1px solid var(--border)",borderRadius:"var(--rad2)",padding:16,boxShadow:"var(--shadow-soft)",...style}}>
     {title&&<div style={{fontFamily:"Barlow Condensed",fontWeight:700,letterSpacing:2,fontSize:11,color:"var(--muted)",marginBottom:10}}>{title}</div>}
     {children}
   </div>
 );
 const Label = ({children,style={}}) => <div style={{fontSize:11,color:"var(--muted)",letterSpacing:1,marginBottom:4,...style}}>{children}</div>;
 const NavBtn = ({label,onClick,active}) => (
-  <button onClick={onClick} style={{flex:1,padding:"10px 0",background:"transparent",color:active?"var(--accent)":"var(--muted)",border:"none",borderBottom:active?"2px solid var(--accent)":"2px solid transparent",fontFamily:"Barlow Condensed",fontWeight:700,fontSize:12,letterSpacing:1,cursor:"pointer"}}>{label}</button>
+  <button onClick={onClick} style={{flex:1,padding:"12px 0",background:active?"rgba(255,255,255,0.035)":"transparent",color:active?"var(--accent)":"var(--muted)",border:"none",borderBottom:active?"2px solid var(--accent)":"2px solid transparent",fontFamily:"Barlow Condensed",fontWeight:700,fontSize:12,letterSpacing:0.5,cursor:"pointer"}}>{label}</button>
 );
 const SectionHead = ({children}) => <div style={{fontFamily:"Barlow Condensed",fontWeight:700,letterSpacing:2,fontSize:11,color:"var(--muted)",marginBottom:5}}>{children}</div>;
 const TableRow = ({cells,header}) => (
@@ -169,13 +175,13 @@ const THEMES = [
 
 function ThemeSettings({theme,onThemeChange,compact=false}){
   return (
-    <div style={{background:compact?"transparent":"var(--card)",border:compact?"none":"1px solid var(--border)",borderRadius:"var(--rad2)",padding:compact?0:14,marginBottom:compact?0:12}}>
-      {!compact&&<div style={{fontFamily:"Barlow Condensed",fontWeight:700,letterSpacing:2,fontSize:11,color:"var(--muted)",marginBottom:10}}>THEME SETTINGS</div>}
+    <div style={{background:compact?"transparent":"var(--surface-grad),var(--card)",border:compact?"none":"1px solid var(--border)",borderRadius:"var(--rad2)",padding:compact?0:14,marginBottom:compact?0:12,boxShadow:compact?"none":"var(--shadow-soft)"}}>
+      {!compact&&<div style={{fontFamily:"Barlow Condensed",fontWeight:700,letterSpacing:1.5,fontSize:11,color:"var(--muted)",marginBottom:10}}>APPEARANCE</div>}
       <div style={{display:"grid",gridTemplateColumns:"repeat(2,1fr)",gap:8}}>
         {THEMES.map(t=>(
           <button key={t.id} onClick={()=>onThemeChange(t.id)}
-            style={{display:"flex",alignItems:"center",gap:8,padding:compact?"7px 8px":"10px 9px",background:theme===t.id?"rgba(124,255,107,0.12)":"var(--bg3)",color:theme===t.id?"var(--accent)":"var(--muted)",border:`1px solid ${theme===t.id?"var(--accent)":"var(--border)"}`,borderRadius:"var(--rad)",fontFamily:"Barlow Condensed",fontWeight:700,fontSize:compact?11:12,cursor:"pointer",letterSpacing:1,textAlign:"left"}}>
-            <span style={{width:13,height:13,borderRadius:"50%",background:t.swatch,boxShadow:`0 0 12px ${t.swatch}`,flexShrink:0}}/>
+            style={{display:"flex",alignItems:"center",gap:8,padding:compact?"7px 8px":"10px 9px",background:theme===t.id?"rgba(255,255,255,0.07)":"var(--bg3)",color:theme===t.id?"var(--text)":"var(--muted)",border:`1px solid ${theme===t.id?"var(--accent)":"var(--border)"}`,borderRadius:"var(--rad)",fontFamily:"Barlow Condensed",fontWeight:700,fontSize:compact?11:12,cursor:"pointer",letterSpacing:0.5,textAlign:"left"}}>
+            <span style={{width:13,height:13,borderRadius:"50%",background:t.swatch,boxShadow:theme===t.id?`0 0 10px ${t.swatch}`:"none",flexShrink:0}}/>
             <span>{t.name}</span>
           </button>
         ))}
@@ -1435,13 +1441,13 @@ function ScoringScreen({match,onBall,onWicket,onUndo,onEndInnings,onStumps,onMan
       {notif&&<div style={{position:"fixed",top:16,left:"50%",transform:"translateX(-50%)",background:notif.color,color:["var(--gold)","var(--accent3)"].includes(notif.color)?"#000":"#fff",padding:"9px 20px",borderRadius:30,fontFamily:"Orbitron",fontWeight:700,fontSize:14,zIndex:999,whiteSpace:"nowrap",boxShadow:"0 4px 20px rgba(0,0,0,0.5)"}} className="bounce-in">{notif.msg}</div>}
 
       {/* ── HEADER ── */}
-      <div style={{background:"linear-gradient(180deg,#0a1711,#050806)",borderBottom:"1px solid var(--border)",padding:"10px 14px 8px",flexShrink:0}}>
+      <div style={{background:"var(--surface-grad),var(--bg2)",borderBottom:"1px solid var(--border)",padding:"12px 14px 10px",flexShrink:0,boxShadow:"var(--shadow-soft)"}}>
         {/* Toss strip */}
         {match.toss&&<div style={{fontSize:10,color:"var(--muted)",background:"rgba(244,201,93,0.05)",borderRadius:4,padding:"3px 8px",marginBottom:6,fontFamily:"Barlow Condensed",letterSpacing:1}}>🪙 {match.toss}</div>}
 
         {/* Team + tags */}
-        <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:4}}>
-          <div style={{fontFamily:"Orbitron",color:"var(--accent)",fontSize:10,letterSpacing:2}}>{bt.name}</div>
+        <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:8,gap:10}}>
+          <div style={{fontFamily:"Orbitron",color:"var(--accent)",fontSize:11,letterSpacing:1.5,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{bt.name}</div>
           <div style={{display:"flex",gap:5}}>
             <span style={{fontSize:9,color:"var(--muted)",background:"var(--bg3)",padding:"2px 7px",borderRadius:10,fontFamily:"Barlow Condensed",fontWeight:700}}>{match.format==="test"?`TEST ${["1ST","2ND","3RD","4TH"][match.inning]||`INN ${match.inning+1}`} INN`:`${match.overs}ov`}</span>
             <span style={{fontSize:9,color:"var(--muted)",background:"var(--bg3)",padding:"2px 7px",borderRadius:10,fontFamily:"Barlow Condensed",fontWeight:700}}>{match.ballType?.toUpperCase()}</span>
@@ -1452,18 +1458,18 @@ function ScoringScreen({match,onBall,onWicket,onUndo,onEndInnings,onStumps,onMan
         </div>
 
         {/* Score */}
-        <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-end",marginBottom:4}}>
+        <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-end",marginBottom:8,gap:12}}>
           <div>
-            <div style={{fontFamily:"Bebas Neue",fontSize:64,color:"var(--text)",lineHeight:0.9,letterSpacing:2,textShadow:"0 2px 20px rgba(124,255,107,0.3)"}}>
+            <div style={{fontFamily:"Bebas Neue",fontSize:58,color:"var(--text)",lineHeight:0.9,letterSpacing:1,textShadow:"0 1px 16px rgba(0,0,0,0.25)"}}>
               {bt.score}<span style={{color:"var(--danger)",fontSize:36,opacity:0.9}}>/{bt.wickets}</span>
             </div>
-            <div style={{color:"var(--muted)",fontSize:12,marginTop:2,display:"flex",gap:10}}>
+            <div style={{color:"var(--muted)",fontSize:12,marginTop:5,display:"flex",gap:8,flexWrap:"wrap"}}>
               <span>{overStr(bt.balls)} ov</span>
               <span>RR <b style={{color:"var(--text)"}}>{calcRR(bt.score,bt.balls)}</b></span>
               {match.format!=="test"&&<span>{ballsLeft}b left</span>}
             </div>
           </div>
-          <div style={{textAlign:"right"}}>
+          <div style={{textAlign:"right",background:"rgba(255,255,255,0.035)",border:"1px solid var(--border)",borderRadius:"var(--rad)",padding:"8px 10px",minWidth:88}}>
             {isChasing&&runsNeeded!==null?(
               <div>
                 <div style={{fontFamily:"Orbitron",fontSize:22,color:"var(--accent2)",fontWeight:900}}>{runsNeeded}</div>
@@ -1485,16 +1491,16 @@ function ScoringScreen({match,onBall,onWicket,onUndo,onEndInnings,onStumps,onMan
         {isChasing&&<div style={{fontSize:10,color:"var(--muted)",marginBottom:4}}>Extras: {Object.values(bt.extras).reduce((a,b)=>a+b,0)} (W:{bt.extras.wide} NB:{bt.extras.noBall} B:{bt.extras.bye} LB:{bt.extras.legBye})</div>}
 
         {/* Over dots */}
-        <div style={{display:"flex",gap:4,marginBottom:8,flexWrap:"wrap",alignItems:"center"}}>
+        <div style={{display:"flex",gap:4,marginBottom:10,flexWrap:"wrap",alignItems:"center"}}>
           <span style={{fontSize:10,color:"var(--muted)",fontFamily:"Barlow Condensed",marginRight:2}}>THIS OVER:</span>
           {currentOver.map((b,i)=><BallDot key={i} ball={b}/>)}
           {currentOver.length<6&&Array(6-currentOver.length).fill(0).map((_,i)=>(<div key={"e"+i} style={{width:26,height:26,borderRadius:"50%",border:"1px dashed var(--border)",flexShrink:0}}/>))}
         </div>
 
         {/* Striker / Non-striker / Bowler */}
-        <div style={{display:"flex",gap:6}}>
+        <div style={{display:"grid",gridTemplateColumns:"1.12fr 1fr 1fr",gap:8}}>
           {/* STRIKER */}
-          <div style={{flex:1.2,background:"rgba(124,255,107,0.06)",border:"1.5px solid var(--accent)",borderRadius:"var(--rad)",padding:"6px 8px",position:"relative"}}>
+          <div style={{background:"rgba(255,255,255,0.04)",border:"1px solid var(--accent)",borderRadius:"var(--rad)",padding:"8px 9px",position:"relative",boxShadow:"var(--shadow-soft)"}}>
             <div style={{fontSize:8,color:"var(--accent)",letterSpacing:1,fontWeight:700,fontFamily:"Barlow Condensed",display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:2}}>
               <span>⚡ STRIKER</span>
               <span onClick={e=>{e.stopPropagation();setChangeDialog("striker");}} style={{fontSize:10,cursor:"pointer",padding:"1px 4px",background:"rgba(124,255,107,0.15)",borderRadius:3}}>✎</span>
@@ -1511,7 +1517,7 @@ function ScoringScreen({match,onBall,onWicket,onUndo,onEndInnings,onStumps,onMan
           </div>
 
           {/* NON-STRIKER */}
-          <div style={{flex:1,background:"var(--bg3)",border:"1px solid var(--border)",borderRadius:"var(--rad)",padding:"6px 8px",position:"relative"}}>
+          <div style={{background:"var(--bg3)",border:"1px solid var(--border)",borderRadius:"var(--rad)",padding:"8px 9px",position:"relative"}}>
             <div style={{fontSize:8,color:"var(--muted)",letterSpacing:1,fontWeight:700,fontFamily:"Barlow Condensed",display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:2}}>
               <span>NON-STRIKE</span>
               <span onClick={e=>{e.stopPropagation();setChangeDialog("nonStriker");}} style={{fontSize:10,cursor:"pointer",padding:"1px 4px",background:"rgba(255,255,255,0.08)",borderRadius:3,color:"var(--muted)"}}>✎</span>
@@ -1527,7 +1533,7 @@ function ScoringScreen({match,onBall,onWicket,onUndo,onEndInnings,onStumps,onMan
           </div>
 
           {/* BOWLER */}
-          <div style={{flex:1,background:"var(--bg3)",border:"1px solid rgba(255,107,53,0.25)",borderRadius:"var(--rad)",padding:"6px 8px"}}>
+          <div style={{background:"var(--bg3)",border:"1px solid rgba(255,107,53,0.25)",borderRadius:"var(--rad)",padding:"8px 9px"}}>
             <div style={{fontSize:8,color:"var(--accent2)",letterSpacing:1,fontWeight:700,fontFamily:"Barlow Condensed",display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:2}}>
               <span>BOWLING</span>
               <span onClick={e=>{e.stopPropagation();setChangeDialog("bowler");}} style={{fontSize:10,cursor:"pointer",padding:"1px 4px",background:"rgba(255,107,53,0.15)",borderRadius:3,color:"var(--accent2)"}}>✎</span>
@@ -1539,10 +1545,10 @@ function ScoringScreen({match,onBall,onWicket,onUndo,onEndInnings,onStumps,onMan
       </div>
 
       {/* ── CONTROLS ── */}
-      <div style={{flex:1,overflowY:"auto",padding:"10px 14px"}}>
+      <div style={{flex:1,overflowY:"auto",padding:"12px 14px 16px"}}>
 
         {/* Pitch Map */}
-        <button onClick={()=>setShowCamera(s=>!s)} style={{width:"100%",padding:"7px 0",marginBottom:8,background:showCamera?"rgba(124,255,107,0.08)":"var(--bg3)",color:"var(--accent)",border:`1px solid ${showCamera?"var(--accent)":"rgba(124,255,107,0.3)"}`,borderRadius:"var(--rad)",fontFamily:"Barlow Condensed",fontWeight:700,fontSize:13,letterSpacing:1,cursor:"pointer"}}>
+        <button onClick={()=>setShowCamera(s=>!s)} style={{width:"100%",padding:"9px 0",marginBottom:10,background:showCamera?"rgba(255,255,255,0.06)":"var(--bg3)",color:"var(--accent)",border:`1px solid ${showCamera?"var(--accent)":"var(--border)"}`,borderRadius:"var(--rad)",fontFamily:"Barlow Condensed",fontWeight:700,fontSize:13,letterSpacing:0.5,cursor:"pointer"}}>
           {showCamera?"🏏 HIDE PITCH MAP":"🏏 SHOW PITCH MAP"}
         </button>
         {showCamera&&<PitchMapScorer zones={match.zones} onDetect={r=>{if(r!=null){handleRun(r,"camera");}}} active={showCamera}/>}
@@ -1556,32 +1562,32 @@ function ScoringScreen({match,onBall,onWicket,onUndo,onEndInnings,onStumps,onMan
         )}
 
         {/* Run buttons */}
-        <div style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:8,marginBottom:8}}>
+        <div style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:8,marginBottom:10}}>
           {[0,1,2,3,4,6].map(r=>(
             <button key={r} onClick={()=>handleRun(r,extraType||"normal")}
               style={{padding:"18px 0",
-                background:r===4?"linear-gradient(135deg,rgba(255,201,77,0.15),rgba(255,201,77,0.05))":r===6?"linear-gradient(135deg,rgba(0,255,157,0.15),rgba(0,255,157,0.05))":"linear-gradient(135deg,var(--bg3),var(--bg2))",
+                background:r===4?"linear-gradient(180deg,rgba(244,201,93,0.14),rgba(244,201,93,0.045))":r===6?"linear-gradient(180deg,rgba(82,189,214,0.16),rgba(82,189,214,0.045))":"var(--surface-grad),var(--bg3)",
                 color:r===4?"var(--gold)":r===6?"var(--accent3)":r===0?"var(--muted)":"var(--text)",
-                border:`1px solid ${r===4?"rgba(255,201,77,0.4)":r===6?"rgba(0,255,157,0.4)":"var(--border2)"}`,
+                border:`1px solid ${r===4?"rgba(244,201,93,0.42)":r===6?"rgba(82,189,214,0.42)":"var(--border)"}`,
                 borderRadius:"var(--rad2)",fontFamily:"Bebas Neue",fontSize:r===6?34:r===4?26:22,
                 letterSpacing:1,cursor:"pointer",
-                boxShadow:r===4?"0 0 20px rgba(255,201,77,0.1)":r===6?"0 0 20px rgba(0,255,157,0.1)":"none"}}>
+                boxShadow:"var(--shadow-soft)"}}>
               {r===0?"•":r}
             </button>
           ))}
         </div>
 
         {/* Extras */}
-        <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:7,marginBottom:8}}>
+        <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:7,marginBottom:10}}>
           {["Wide","No Ball","Bye","Leg Bye"].map(e=>(
-            <button key={e} onClick={()=>setExtraType(prev=>prev===extraMap[e]?null:extraMap[e])} style={{padding:"11px 0",background:extraType===extraMap[e]?"rgba(255,107,53,0.18)":"var(--bg3)",color:extraType===extraMap[e]?"var(--accent2)":"var(--muted)",border:`1px solid ${extraType===extraMap[e]?"var(--accent2)":"var(--border)"}`,borderRadius:"var(--rad)",fontFamily:"Barlow Condensed",fontWeight:700,fontSize:14,letterSpacing:1,cursor:"pointer"}}>
+            <button key={e} onClick={()=>setExtraType(prev=>prev===extraMap[e]?null:extraMap[e])} style={{padding:"11px 0",background:extraType===extraMap[e]?"rgba(243,122,69,0.15)":"var(--bg3)",color:extraType===extraMap[e]?"var(--accent2)":"var(--muted)",border:`1px solid ${extraType===extraMap[e]?"var(--accent2)":"var(--border)"}`,borderRadius:"var(--rad)",fontFamily:"Barlow Condensed",fontWeight:700,fontSize:14,letterSpacing:0.5,cursor:"pointer"}}>
               {e.toUpperCase()}
             </button>
           ))}
         </div>
 
         {/* Actions */}
-        <div style={{display:"grid",gridTemplateColumns:"2fr 1fr 1fr",gap:7,marginBottom:8}}>
+        <div style={{display:"grid",gridTemplateColumns:"2fr 1fr 1fr",gap:7,marginBottom:10}}>
           <button onClick={onWicket} style={{padding:"14px 0",background:"linear-gradient(135deg,rgba(255,64,96,0.2),rgba(255,64,96,0.05))",color:"var(--danger)",border:"1px solid rgba(255,64,96,0.5)",borderRadius:"var(--rad2)",fontFamily:"Bebas Neue",fontSize:18,letterSpacing:2,cursor:"pointer",boxShadow:"0 0 20px rgba(255,64,96,0.15)"}}>🔴 WICKET</button>
           <button onClick={onUndo} style={{padding:"14px 0",background:"var(--bg3)",color:"var(--muted)",border:"1px solid var(--border)",borderRadius:"var(--rad2)",fontFamily:"Barlow Condensed",fontWeight:700,fontSize:13,cursor:"pointer"}}>↩ UNDO</button>
           <button onClick={()=>setShowMenu(s=>!s)} style={{padding:"14px 0",background:showMenu?"rgba(124,255,107,0.08)":"var(--bg3)",color:showMenu?"var(--accent)":"var(--muted)",border:`1px solid ${showMenu?"var(--accent)":"var(--border)"}`,borderRadius:"var(--rad2)",fontFamily:"Barlow Condensed",fontWeight:700,fontSize:18,cursor:"pointer"}}>⚙️</button>
@@ -2140,33 +2146,40 @@ function HistoryScreen({onBack,onView,user}){
 
 // ── MAIN APP ──────────────────────────────────────────────────────────────────
 function SettingsScreen({onBack,onHistory,onRules,onLiveMatches,onLogout,user,theme,onThemeChange}){
-  const ActionButton=({children,onClick,danger=false})=>(
-    <button onClick={onClick} style={{width:"100%",padding:"13px 14px",background:danger?"rgba(255,61,90,0.08)":"var(--bg3)",color:danger?"var(--danger)":"var(--text)",border:`1px solid ${danger?"rgba(255,61,90,0.25)":"var(--border)"}`,borderRadius:"var(--rad)",fontFamily:"Barlow Condensed",fontWeight:700,fontSize:14,letterSpacing:1,cursor:"pointer",textAlign:"left"}}>
-      {children}
+  const ActionButton=({icon,children,onClick,danger=false,sub})=>(
+    <button onClick={onClick} style={{width:"100%",padding:"12px 12px",background:danger?"rgba(239,75,98,0.08)":"var(--surface-grad),var(--bg3)",color:danger?"var(--danger)":"var(--text)",border:`1px solid ${danger?"rgba(239,75,98,0.28)":"var(--border)"}`,borderRadius:"var(--rad)",fontFamily:"Barlow Condensed",fontWeight:700,fontSize:14,letterSpacing:0.5,cursor:"pointer",textAlign:"left",display:"flex",alignItems:"center",gap:10}}>
+      <span style={{width:28,height:28,borderRadius:8,display:"flex",alignItems:"center",justifyContent:"center",background:danger?"rgba(239,75,98,0.1)":"rgba(255,255,255,0.045)",color:danger?"var(--danger)":"var(--accent)",fontSize:14,flexShrink:0}}>{icon}</span>
+      <span style={{display:"flex",flexDirection:"column",gap:1}}>
+        <span>{children}</span>
+        {sub&&<span style={{fontFamily:"Manrope",fontSize:10,fontWeight:600,letterSpacing:0,color:"var(--muted)"}}>{sub}</span>}
+      </span>
     </button>
   );
   return (
-    <div style={{minHeight:"100vh",background:"radial-gradient(ellipse at top,var(--bg3) 0%,var(--bg) 70%)",display:"flex",flexDirection:"column"}}>
-      <div style={{background:"linear-gradient(135deg,var(--bg2),var(--bg3))",borderBottom:"1px solid var(--border)",padding:"12px 14px",display:"flex",alignItems:"center",gap:10}}>
+    <div style={{minHeight:"100vh",background:"linear-gradient(180deg,var(--bg2),var(--bg))",display:"flex",flexDirection:"column"}}>
+      <div style={{background:"var(--surface-grad),var(--bg2)",borderBottom:"1px solid var(--border)",padding:"14px",display:"flex",alignItems:"center",gap:10}}>
         <button onClick={onBack} style={{background:"none",border:"none",color:"var(--accent)",fontSize:22,cursor:"pointer",lineHeight:1}}>←</button>
         <div style={{fontFamily:"Orbitron",color:"var(--accent)",fontSize:13,letterSpacing:2}}>SETTINGS</div>
       </div>
-      <div style={{width:"100%",maxWidth:460,margin:"0 auto",padding:16}}>
+      <div style={{width:"100%",maxWidth:460,margin:"0 auto",padding:14}}>
         {user&&(
-          <div style={{background:"var(--card)",border:"1px solid var(--border)",borderRadius:"var(--rad2)",padding:14,marginBottom:12}}>
-            <div style={{fontFamily:"Barlow Condensed",fontWeight:700,letterSpacing:2,fontSize:11,color:"var(--muted)",marginBottom:6}}>SIGNED IN</div>
-            <div style={{color:"var(--text)",fontFamily:"Rajdhani",fontWeight:700,fontSize:16,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{user.displayName||user.email}</div>
-            {user.displayName&&<div style={{color:"var(--muted)",fontSize:12,marginTop:2,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{user.email}</div>}
+          <div style={{background:"var(--surface-grad),var(--card)",border:"1px solid var(--border)",borderRadius:"var(--rad2)",padding:14,marginBottom:12,display:"flex",alignItems:"center",gap:12,boxShadow:"var(--shadow-soft)"}}>
+            <div style={{width:42,height:42,borderRadius:12,background:"linear-gradient(135deg,var(--accent),var(--accent3))",color:"#06110d",display:"flex",alignItems:"center",justifyContent:"center",fontFamily:"Orbitron",fontSize:16,fontWeight:800,flexShrink:0}}>{(user.displayName||user.email||"U").charAt(0).toUpperCase()}</div>
+            <div style={{minWidth:0}}>
+              <div style={{fontFamily:"Barlow Condensed",fontWeight:700,letterSpacing:1.5,fontSize:10,color:"var(--muted)",marginBottom:3}}>SIGNED IN</div>
+              <div style={{color:"var(--text)",fontFamily:"Rajdhani",fontWeight:700,fontSize:17,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{user.displayName||user.email}</div>
+              {user.displayName&&<div style={{color:"var(--muted)",fontSize:12,marginTop:1,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{user.email}</div>}
+            </div>
           </div>
         )}
         <ThemeSettings theme={theme} onThemeChange={onThemeChange}/>
-        <div style={{background:"var(--card)",border:"1px solid var(--border)",borderRadius:"var(--rad2)",padding:14}}>
-          <div style={{fontFamily:"Barlow Condensed",fontWeight:700,letterSpacing:2,fontSize:11,color:"var(--muted)",marginBottom:10}}>APP OPTIONS</div>
+        <div style={{background:"var(--surface-grad),var(--card)",border:"1px solid var(--border)",borderRadius:"var(--rad2)",padding:14,boxShadow:"var(--shadow-soft)"}}>
+          <div style={{fontFamily:"Barlow Condensed",fontWeight:700,letterSpacing:1.5,fontSize:11,color:"var(--muted)",marginBottom:10}}>APP OPTIONS</div>
           <div style={{display:"flex",flexDirection:"column",gap:8}}>
-            <ActionButton onClick={onHistory}>MATCH HISTORY</ActionButton>
-            <ActionButton onClick={onLiveMatches}>LIVE MATCHES</ActionButton>
-            <ActionButton onClick={onRules}>CRICKET RULES</ActionButton>
-            <ActionButton onClick={onLogout} danger>LOG OUT</ActionButton>
+            <ActionButton icon="📋" onClick={onHistory} sub="Saved completed matches">MATCH HISTORY</ActionButton>
+            <ActionButton icon="📡" onClick={onLiveMatches} sub="Watch public live scores">LIVE MATCHES</ActionButton>
+            <ActionButton icon="📖" onClick={onRules} sub="Quick cricket reference">CRICKET RULES</ActionButton>
+            <ActionButton icon="⏏" onClick={onLogout} danger sub="Return to sign in">LOG OUT</ActionButton>
           </div>
         </div>
       </div>
@@ -2815,7 +2828,7 @@ export default function App(){
       {screen==="result"&&match&&<ResultScreen match={{...match,inningsHistory:match.inningsHistory||[]}} onNewMatch={handleNewMatch}/>}
       {showSettings&&(
         <div style={{position:"fixed",inset:0,zIndex:900,background:"rgba(0,0,0,0.52)",display:"flex",justifyContent:"flex-end"}} onClick={closeSettings}>
-          <div style={{width:"min(86vw,360px)",height:"100%",background:"var(--bg)",boxShadow:"-18px 0 40px rgba(0,0,0,0.45)",animation:"fadeIn 0.18s ease",overflowY:"auto"}} onClick={e=>e.stopPropagation()}>
+          <div style={{width:"min(86vw,360px)",height:"100%",background:"var(--bg)",boxShadow:"-18px 0 40px rgba(0,0,0,0.45)",animation:"drawerIn 0.2s ease",overflowY:"auto"}} onClick={e=>e.stopPropagation()}>
             <SettingsScreen onBack={closeSettings} onHistory={()=>{setHistoryReturn(settingsReturn||screen);setShowSettings(false);setScreen("history");}} onRules={()=>{setRulesReturn(settingsReturn||screen);setShowSettings(false);setScreen("rules");}} onLiveMatches={()=>{setShowSettings(false);setShowLiveBrowser(true);}} onLogout={()=>{setShowSettings(false);handleSignOut();}} user={user} theme={theme} onThemeChange={setTheme}/>
           </div>
         </div>
