@@ -2033,6 +2033,24 @@ function SettingsScreen({onBack,onHistory,onRules,onLiveMatches,onLogout,user,th
   );
 }
 
+function DownloadPage(){
+  return (
+    <main style={{minHeight:"100vh",background:"radial-gradient(circle at 50% 0%,rgba(110,231,106,0.18),transparent 34%),linear-gradient(180deg,#07110d 0%,#0d1b15 54%,#030604 100%)",color:"var(--text)",fontFamily:"Manrope, sans-serif",display:"flex",alignItems:"center",justifyContent:"center",padding:"22px 14px"}}>
+      <section style={{width:"100%",maxWidth:420,border:"1px solid rgba(110,231,106,0.24)",borderRadius:18,background:"linear-gradient(180deg,rgba(255,255,255,0.075),rgba(255,255,255,0.025))",boxShadow:"0 24px 70px rgba(0,0,0,0.38)",padding:22,textAlign:"center"}}>
+        <div style={{width:92,height:92,margin:"0 auto 14px",borderRadius:24,background:"linear-gradient(135deg,#10221a,#1e4d32)",border:"1px solid rgba(110,231,106,0.34)",display:"flex",alignItems:"center",justifyContent:"center",boxShadow:"0 16px 34px rgba(0,0,0,0.28)"}}>
+          <img src="/bat.svg" alt="CricScan logo" style={{width:68,height:68,display:"block"}}/>
+        </div>
+        <p style={{fontSize:11,letterSpacing:2.4,textTransform:"uppercase",color:"var(--accent)",fontWeight:800,marginBottom:6}}>CricScan</p>
+        <h1 style={{fontFamily:"Sora, Manrope, sans-serif",fontSize:32,lineHeight:1.05,fontWeight:800,letterSpacing:0,marginBottom:8}}>Score and play</h1>
+        <p style={{color:"var(--text2)",fontSize:14,lineHeight:1.6,margin:"0 auto 20px",maxWidth:320}}>Download the CricScan Android app and start scoring your cricket matches.</p>
+        <a href="/cricscan.apk" download style={{display:"flex",alignItems:"center",justifyContent:"center",width:"100%",minHeight:52,borderRadius:12,background:"linear-gradient(135deg,var(--accent),#35b85b)",color:"#06110d",textDecoration:"none",fontWeight:900,fontSize:15,boxShadow:"0 12px 28px rgba(53,184,91,0.28)",marginBottom:10}}>Download APK</a>
+        <a href="/" style={{display:"flex",alignItems:"center",justifyContent:"center",width:"100%",minHeight:46,borderRadius:12,border:"1px solid rgba(255,255,255,0.14)",background:"rgba(255,255,255,0.045)",color:"var(--text)",textDecoration:"none",fontWeight:800,fontSize:14}}>Open web app</a>
+        <p style={{color:"var(--muted)",fontSize:11,lineHeight:1.5,marginTop:16}}>On Android, allow installation from your browser if asked.</p>
+      </section>
+    </main>
+  );
+}
+
 function MenuButton({onClick,style={}}){
   return (
     <button onClick={onClick} aria-label="Open settings" title="Settings" style={{display:"flex",alignItems:"center",justifyContent:"center",background:"var(--bg3)",border:"1px solid var(--border)",color:"var(--accent)",borderRadius:"var(--rad)",width:34,height:32,padding:0,cursor:"pointer",...style}}>
@@ -2046,6 +2064,7 @@ function MenuButton({onClick,style={}}){
 }
 
 export default function App(){
+  const isDownloadPage = window.location.pathname.replace(/\/+$/,"")==="/download";
   const [screen,setScreen]=useState("splash");
   const [user,setUser]=useState(null);
   const [authLoading,setAuthLoading]=useState(isFirebaseConfigured);
@@ -2560,6 +2579,15 @@ export default function App(){
   const handleSignOut=async()=>{ await logOut(); setMatch(null); setScreen("login"); };
   const openSettings=()=>{ setSettingsReturn(screen); setShowSettings(true); };
   const closeSettings=()=>setShowSettings(false);
+
+  if(isDownloadPage){
+    return (
+      <>
+        <FontLink/>
+        <DownloadPage/>
+      </>
+    );
+  }
 
   return (
     <>

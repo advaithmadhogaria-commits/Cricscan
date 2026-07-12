@@ -1,4 +1,30 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-  <rect width="100" height="100" rx="20" fill="#080c10"/>
-  <text x="50" y="68" text-anchor="middle" font-size="60">🏏</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="CricScan logo">
+  <defs>
+    <linearGradient id="bg" x1="56" y1="40" x2="456" y2="472" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2a1010"/>
+      <stop offset="0.55" stop-color="#13070a"/>
+      <stop offset="1" stop-color="#050203"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="176" y1="96" x2="344" y2="404" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffe38a"/>
+      <stop offset="1" stop-color="#c98b16"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="16" stdDeviation="18" flood-color="#000" flood-opacity=".38"/>
+    </filter>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <circle cx="256" cy="256" r="186" fill="#21100d"/>
+  <circle cx="256" cy="256" r="174" fill="none" stroke="#ffcf33" stroke-width="16"/>
+  <circle cx="256" cy="256" r="142" fill="none" stroke="#25d366" stroke-width="8" opacity=".86"/>
+  <g filter="url(#shadow)">
+    <g transform="translate(240 250) rotate(-35)">
+      <rect x="-12" y="-108" width="24" height="44" rx="8" fill="#49356f"/>
+      <path d="M-18-70h36l10 118L0 82l-28-34z" fill="url(#gold)"/>
+      <path d="M-8-45l5 78" fill="none" stroke="#fff4bd" stroke-width="10" stroke-linecap="round" opacity=".5"/>
+    </g>
+    <circle cx="340" cy="318" r="36" fill="#ef4b62"/>
+    <path d="M314 293c23 16 40 36 52 57" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" opacity=".92"/>
+  </g>
+  <path d="M176 404h160" stroke="#ffcf33" stroke-width="10" stroke-linecap="round"/>
 </svg>
