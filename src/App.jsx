@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import html2canvas from "html2canvas";
-import { auth, db, isFirebaseConfigured, signInWithGoogle, signInWithEmail, registerWithEmail, logOut, onAuthChange, saveLiveMatch, clearLiveMatch, saveMatch, getMatchHistory, deleteMatch } from "./firebase.js";
+import { auth, db, isFirebaseConfigured, signInWithGoogle, signInWithEmail, registerWithEmail, logOut, onAuthChange, saveLiveMatch, getLiveMatch, clearLiveMatch, saveMatch, getMatchHistory, deleteMatch } from "./firebase.js";
 
 const LIVE_MATCH_ACTIVE_MS = 90000;
 const isFreshLiveMatch = (match) => {
@@ -285,7 +285,7 @@ function LoginScreen({onLogin}){
 
 
 // ── SPLASH SCREEN ────────────────────────────────────────────────────────────
-function SplashScreen({onStart,onSettings,user}){
+function SplashScreen({onStart,onContinue,onSettings,user,canContinue}){
   const [visible,setVisible]=useState(false);
   useEffect(()=>{setTimeout(()=>setVisible(true),100);},[]);
   return (
@@ -318,6 +318,11 @@ function SplashScreen({onStart,onSettings,user}){
         </div>
 
         {/* CTA Button */}
+        {canContinue&&<button onClick={onContinue} style={{display:"block",margin:"0 auto 12px",padding:"15px 38px",background:"linear-gradient(135deg,var(--accent),#35b85b)",color:"#06110d",fontFamily:"Orbitron",fontWeight:900,fontSize:14,letterSpacing:2,border:"none",borderRadius:50,cursor:"pointer",boxShadow:"0 0 30px rgba(110,231,106,0.36),0 4px 20px rgba(0,0,0,0.4)",transform:"scale(1)",transition:"transform 0.15s,box-shadow 0.15s"}}
+          onMouseEnter={e=>{e.target.style.transform="scale(1.05)";e.target.style.boxShadow="0 0 40px rgba(110,231,106,0.55),0 6px 24px rgba(0,0,0,0.5)";}}
+          onMouseLeave={e=>{e.target.style.transform="scale(1)";e.target.style.boxShadow="0 0 30px rgba(110,231,106,0.36),0 4px 20px rgba(0,0,0,0.4)";}}>
+          CONTINUE MATCH ▶
+        </button>}
         <button onClick={onStart} style={{padding:"16px 44px",background:"linear-gradient(135deg,#f4c95d,#c9972c)",color:"#000",fontFamily:"Orbitron",fontWeight:900,fontSize:15,letterSpacing:3,border:"none",borderRadius:50,cursor:"pointer",boxShadow:"0 0 30px rgba(244,201,93,0.4),0 4px 20px rgba(0,0,0,0.4)",transform:"scale(1)",transition:"transform 0.15s,box-shadow 0.15s",animation:"pulse-border 2s infinite"}}
           onMouseEnter={e=>{e.target.style.transform="scale(1.05)";e.target.style.boxShadow="0 0 40px rgba(244,201,93,0.6),0 6px 24px rgba(0,0,0,0.5)";}}
           onMouseLeave={e=>{e.target.style.transform="scale(1)";e.target.style.boxShadow="0 0 30px rgba(244,201,93,0.4),0 4px 20px rgba(0,0,0,0.4)";}}>
@@ -1950,8 +1955,8 @@ function HistoryScreen({onBack,onView,user}){
     };
     load();
   },[user]);
-  const del=async id=>{
-    if(user){ await deleteMatch(user.uid,id); }
+  const del=async (id,firestoreId)=>{
+    if(user){ await deleteMatch(id,firestoreId); }
     else { const u=JSON.parse(localStorage.getItem("cricscan_history")||"[]").filter(r=>r.id!==id); localStorage.setItem("cricscan_history",JSON.stringify(u)); }
     setRecords(r=>r.filter(x=>x.id!==id));
   };
@@ -2095,11 +2100,14 @@ export default function App(){
   const [settingsReturn,setSettingsReturn]=useState("splash");
   const [historyReturn,setHistoryReturn]=useState("");
   const [rulesReturn,setRulesReturn]=useState("");
+  const [savedLiveMatch,setSavedLiveMatch]=useState(()=>getLiveMatch());
 
   useEffect(()=>{
     document.body.dataset.theme=theme;
     try{localStorage.setItem("cricscan_theme",theme);}catch{}
   },[theme]);
+
+  const refreshSavedLiveMatch=()=>setSavedLiveMatch(getLiveMatch());
 
   // Check for live score URL param
   useEffect(()=>{
@@ -2138,6 +2146,7 @@ export default function App(){
   useEffect(()=>{
     if(match&&!match.ended){
       saveLiveMatch(match);
+      setSavedLiveMatch(match);
       // Publish to Firestore for live spectators (public matches only)
       if(user&&match.matchId&&match.isPublic){
         import("firebase/firestore").then(({setDoc,doc:fsDoc})=>{
@@ -2434,6 +2443,7 @@ export default function App(){
         teams:[{name:t0.name,score:t0.score,wickets:t0.wickets,balls:t0.balls,players:t0.players,extras:t0.extras,fow:t0.fow,commentary:t0.commentary},{name:t1.name,score:t1.score,wickets:t1.wickets,balls:t1.balls,players:t1.players,extras:t1.extras,fow:t1.fow,commentary:t1.commentary}],result};
       const prev=JSON.parse(localStorage.getItem("cricscan_history")||"[]");prev.push(rec);
       localStorage.setItem("cricscan_history",JSON.stringify(prev));localStorage.removeItem("cricscan_live");
+      setSavedLiveMatch(null);
       if(m.matchId) markMatchFinished(m.matchId);
       // Save to Firestore
       if(user){
@@ -2603,17 +2613,29 @@ export default function App(){
     if(match&&!match.ended)removeLiveMatch(match.matchId);
     if(user)clearLiveMatch();
     localStorage.removeItem("cricscan_live");
+    setSavedLiveMatch(null);
     setMatch(null);setScreen("splash");
   };
   const leaveCurrentMatch=()=>{
     removeLiveMatch(match?.matchId);
-    clearLiveMatch();
-    localStorage.removeItem("cricscan_live");
+    if(match&&!match.ended){
+      saveLiveMatch(match);
+      setSavedLiveMatch(match);
+    } else {
+      refreshSavedLiveMatch();
+    }
     setMatch(null);
     setShowLeaveConfirm(false);
     setScreen("splash");
   };
-  const handleSignOut=async()=>{ if(match&&!match.ended)removeLiveMatch(match.matchId); clearLiveMatch(); localStorage.removeItem("cricscan_live"); await logOut(); setMatch(null); setScreen("login"); };
+  const continueSavedMatch=()=>{
+    const saved=getLiveMatch();
+    if(!saved){setSavedLiveMatch(null);return;}
+    setMatch(saved);
+    setSavedLiveMatch(saved);
+    setScreen("scoring");
+  };
+  const handleSignOut=async()=>{ if(match&&!match.ended)removeLiveMatch(match.matchId); clearLiveMatch(); localStorage.removeItem("cricscan_live"); setSavedLiveMatch(null); await logOut(); setMatch(null); setScreen("login"); };
   const openSettings=()=>{ setSettingsReturn(screen); setShowSettings(true); };
   const closeSettings=()=>setShowSettings(false);
 
@@ -2635,7 +2657,7 @@ export default function App(){
           <div style={{color:"var(--muted)",fontSize:13,fontFamily:"Barlow Condensed",letterSpacing:2}}>LOADING...</div>
         </div>
       )}
-      {!authLoading&&screen==="splash"&&<SplashScreen onStart={()=>setScreen(user?"setup":"login")} onSettings={openSettings} user={user}/>}
+      {!authLoading&&screen==="splash"&&<SplashScreen onStart={()=>setScreen(user?"setup":"login")} onContinue={continueSavedMatch} onSettings={openSettings} user={user} canContinue={!!savedLiveMatch}/>}
       {!authLoading&&screen==="login"&&<LoginScreen onLogin={()=>setScreen("setup")}/>}
       {!authLoading&&screen==="setup"&&(
         <div style={{position:"relative"}}>
