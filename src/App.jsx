@@ -285,7 +285,7 @@ function LoginScreen({onLogin}){
 
 
 // ── SPLASH SCREEN ────────────────────────────────────────────────────────────
-function SplashScreen({onStart,onContinue,onSettings,user,canContinue}){
+function SplashScreen({onStart,onSettings,user}){
   const [visible,setVisible]=useState(false);
   useEffect(()=>{setTimeout(()=>setVisible(true),100);},[]);
   return (
@@ -318,11 +318,6 @@ function SplashScreen({onStart,onContinue,onSettings,user,canContinue}){
         </div>
 
         {/* CTA Button */}
-        {canContinue&&<button onClick={onContinue} style={{display:"block",margin:"0 auto 12px",padding:"15px 38px",background:"linear-gradient(135deg,var(--accent),#35b85b)",color:"#06110d",fontFamily:"Orbitron",fontWeight:900,fontSize:14,letterSpacing:2,border:"none",borderRadius:50,cursor:"pointer",boxShadow:"0 0 30px rgba(110,231,106,0.36),0 4px 20px rgba(0,0,0,0.4)",transform:"scale(1)",transition:"transform 0.15s,box-shadow 0.15s"}}
-          onMouseEnter={e=>{e.target.style.transform="scale(1.05)";e.target.style.boxShadow="0 0 40px rgba(110,231,106,0.55),0 6px 24px rgba(0,0,0,0.5)";}}
-          onMouseLeave={e=>{e.target.style.transform="scale(1)";e.target.style.boxShadow="0 0 30px rgba(110,231,106,0.36),0 4px 20px rgba(0,0,0,0.4)";}}>
-          CONTINUE MATCH ▶
-        </button>}
         <button onClick={onStart} style={{padding:"16px 44px",background:"linear-gradient(135deg,#f4c95d,#c9972c)",color:"#000",fontFamily:"Orbitron",fontWeight:900,fontSize:15,letterSpacing:3,border:"none",borderRadius:50,cursor:"pointer",boxShadow:"0 0 30px rgba(244,201,93,0.4),0 4px 20px rgba(0,0,0,0.4)",transform:"scale(1)",transition:"transform 0.15s,box-shadow 0.15s",animation:"pulse-border 2s infinite"}}
           onMouseEnter={e=>{e.target.style.transform="scale(1.05)";e.target.style.boxShadow="0 0 40px rgba(244,201,93,0.6),0 6px 24px rgba(0,0,0,0.5)";}}
           onMouseLeave={e=>{e.target.style.transform="scale(1)";e.target.style.boxShadow="0 0 30px rgba(244,201,93,0.4),0 4px 20px rgba(0,0,0,0.4)";}}>
@@ -1937,7 +1932,7 @@ function ResultScreen({match,onNewMatch,onShare}){
 }
 
 // ── HISTORY SCREEN ────────────────────────────────────────────────────────────
-function HistoryScreen({onBack,onView,user}){
+function HistoryScreen({onBack,onView,user,unfinishedMatch,onContinueUnfinished,onEndUnfinished}){
   const [records,setRecords]=useState([]);
   const [loading,setLoading]=useState(true);
   useEffect(()=>{
@@ -1965,16 +1960,38 @@ function HistoryScreen({onBack,onView,user}){
       <div style={{background:"linear-gradient(135deg,#0d1a14,#10281d)",borderBottom:"1px solid var(--border)",padding:"12px 14px",display:"flex",alignItems:"center",gap:10}}>
         <button onClick={onBack} style={{background:"none",border:"none",color:"var(--accent)",fontSize:22,cursor:"pointer",lineHeight:1}}>←</button>
         <div style={{fontFamily:"Orbitron",color:"var(--accent)",fontSize:13,letterSpacing:2}}>MATCH HISTORY</div>
-        <span style={{marginLeft:"auto",fontSize:11,color:"var(--muted)",fontFamily:"Barlow Condensed"}}>{records.length} matches</span>
+        <span style={{marginLeft:"auto",fontSize:11,color:"var(--muted)",fontFamily:"Barlow Condensed"}}>{records.length + (unfinishedMatch?1:0)} matches</span>
       </div>
       <div style={{flex:1,overflowY:"auto",padding:14}}>
-        {records.length===0?(
+        {records.length===0&&!unfinishedMatch?(
           <div style={{textAlign:"center",color:"var(--muted)",marginTop:80}}>
             <div style={{fontSize:40,marginBottom:12}}>📋</div>
             <div style={{fontSize:15}}>No matches recorded yet!</div>
             <div style={{fontSize:12,marginTop:4}}>Completed matches will appear here.</div>
           </div>
-        ):records.map(r=>(
+        ):<>
+          {unfinishedMatch&&(
+            <div style={{background:"linear-gradient(180deg,rgba(110,231,106,0.08),rgba(255,255,255,0.02)),var(--card)",border:"1px solid var(--accent)",borderRadius:"var(--rad2)",padding:14,marginBottom:12,boxShadow:"var(--shadow-soft)"}}>
+              <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:5,flexWrap:"wrap"}}>
+                <span style={{fontSize:9,color:"#06110d",background:"var(--accent)",padding:"2px 7px",borderRadius:10,fontFamily:"Barlow Condensed",fontWeight:800,letterSpacing:1}}>IN PROGRESS</span>
+                <span style={{fontSize:10,color:"var(--muted)",fontFamily:"Barlow Condensed"}}>{unfinishedMatch.format?.toUpperCase?.()||"MATCH"}</span>
+              </div>
+              <div style={{fontFamily:"Rajdhani",fontWeight:700,fontSize:16,color:"var(--text)",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{unfinishedMatch.teams?.[0]?.name} vs {unfinishedMatch.teams?.[1]?.name}</div>
+              <div style={{color:"var(--muted)",fontSize:12,marginTop:4}}>Paused match. Continue scoring or end it here.</div>
+              <div style={{display:"flex",gap:8,marginTop:10}}>
+                {unfinishedMatch.teams?.map((t,i)=>(<div key={i} style={{flex:1,background:i===unfinishedMatch.batting?"rgba(110,231,106,0.08)":"var(--bg3)",border:`1px solid ${i===unfinishedMatch.batting?"var(--accent)":"var(--border)"}`,borderRadius:"var(--rad)",padding:"8px 10px"}}>
+                  <div style={{fontSize:10,color:i===unfinishedMatch.batting?"var(--accent)":"var(--muted)",fontFamily:"Barlow Condensed",fontWeight:700,letterSpacing:1}}>{t.name}</div>
+                  <div style={{fontFamily:"Orbitron",fontSize:18,color:"var(--text)",fontWeight:700,marginTop:2}}>{t.score}<span style={{color:"var(--danger)",fontSize:12}}>/{t.wickets}</span></div>
+                  <div style={{fontSize:11,color:"var(--muted)"}}>({overStr(t?.balls||0)} ov)</div>
+                </div>))}
+              </div>
+              <div style={{display:"flex",gap:8,marginTop:10}}>
+                <button onClick={onContinueUnfinished} style={{flex:1,padding:"10px 0",background:"linear-gradient(135deg,var(--accent),#35b85b)",color:"#06110d",border:"none",borderRadius:"var(--rad)",fontFamily:"Orbitron",fontWeight:800,fontSize:11,cursor:"pointer",letterSpacing:1}}>CONTINUE</button>
+                <button onClick={onEndUnfinished} style={{flex:1,padding:"10px 0",background:"rgba(239,75,98,0.1)",color:"var(--danger)",border:"1px solid rgba(239,75,98,0.35)",borderRadius:"var(--rad)",fontFamily:"Orbitron",fontWeight:800,fontSize:11,cursor:"pointer",letterSpacing:1}}>END MATCH</button>
+              </div>
+            </div>
+          )}
+          {records.map(r=>(
           <div key={r.id} style={{background:"var(--card)",border:"1px solid var(--border)",borderRadius:"var(--rad2)",padding:14,marginBottom:12}}>
             <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start"}}>
               <div style={{flex:1,minWidth:0}}>
@@ -1997,7 +2014,8 @@ function HistoryScreen({onBack,onView,user}){
             </div>
             <button onClick={()=>onView(r)} style={{width:"100%",marginTop:10,padding:"8px 0",background:"rgba(124,255,107,0.06)",color:"var(--accent)",border:"1px solid rgba(124,255,107,0.25)",borderRadius:"var(--rad)",fontFamily:"Barlow Condensed",fontWeight:700,fontSize:13,cursor:"pointer",letterSpacing:1}}>VIEW FULL SCORECARD →</button>
           </div>
-        ))}
+          ))}
+        </>}
       </div>
     </div>
   );
@@ -2635,6 +2653,15 @@ export default function App(){
     setSavedLiveMatch(saved);
     setScreen("scoring");
   };
+  const endSavedMatch=()=>{
+    const saved=getLiveMatch();
+    if(!saved){setSavedLiveMatch(null);return;}
+    const ended={...saved,ended:true};
+    saveHistory(ended);
+    setMatch(ended);
+    setSavedLiveMatch(null);
+    setScreen("result");
+  };
   const handleSignOut=async()=>{ if(match&&!match.ended)removeLiveMatch(match.matchId); clearLiveMatch(); localStorage.removeItem("cricscan_live"); setSavedLiveMatch(null); await logOut(); setMatch(null); setScreen("login"); };
   const openSettings=()=>{ setSettingsReturn(screen); setShowSettings(true); };
   const closeSettings=()=>setShowSettings(false);
@@ -2657,7 +2684,7 @@ export default function App(){
           <div style={{color:"var(--muted)",fontSize:13,fontFamily:"Barlow Condensed",letterSpacing:2}}>LOADING...</div>
         </div>
       )}
-      {!authLoading&&screen==="splash"&&<SplashScreen onStart={()=>setScreen(user?"setup":"login")} onContinue={continueSavedMatch} onSettings={openSettings} user={user} canContinue={!!savedLiveMatch}/>}
+      {!authLoading&&screen==="splash"&&<SplashScreen onStart={()=>setScreen(user?"setup":"login")} onSettings={openSettings} user={user}/>}
       {!authLoading&&screen==="login"&&<LoginScreen onLogin={()=>setScreen("setup")}/>}
       {!authLoading&&screen==="setup"&&(
         <div style={{position:"relative"}}>
@@ -2767,7 +2794,7 @@ export default function App(){
           </div>
         </div>
       )}
-      {screen==="history"&&<HistoryScreen onBack={()=>{const target=historyReturn||(match?"scoring":"setup");setHistoryReturn("");setScreen(target);}} onView={r=>{setHistoryMatch(r);setScreen("historycard");}} user={user}/>}
+      {screen==="history"&&<HistoryScreen onBack={()=>{const target=historyReturn||(match?"scoring":"setup");setHistoryReturn("");setScreen(target);}} onView={r=>{setHistoryMatch(r);setScreen("historycard");}} user={user} unfinishedMatch={savedLiveMatch} onContinueUnfinished={continueSavedMatch} onEndUnfinished={endSavedMatch}/>}
       {screen==="historycard"&&historyMatch&&<ScorecardScreen match={{teams:historyMatch.teams,batting:0,bowling:1,format:historyMatch.format,ballType:historyMatch.ballType}} onBack={()=>setScreen("history")}/>}
       {screen==="rules"&&<RulesScreen onBack={()=>{const target=rulesReturn||(match?"scoring":"setup");setRulesReturn("");setScreen(target);}}/>}
       {showLiveViewer&&<LiveScoreViewer matchId={liveViewId} onClose={()=>setShowLiveViewer(false)}/>}
