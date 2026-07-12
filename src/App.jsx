@@ -2,6 +2,12 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import html2canvas from "html2canvas";
 import { auth, db, isFirebaseConfigured, signInWithGoogle, signInWithEmail, registerWithEmail, logOut, onAuthChange, saveLiveMatch, clearLiveMatch, saveMatch, getMatchHistory, deleteMatch } from "./firebase.js";
 
+const LIVE_MATCH_ACTIVE_MS = 90000;
+const isFreshLiveMatch = (match) => {
+  const updatedAt = Date.parse(match?.updatedAt || "");
+  return Number.isFinite(updatedAt) && Date.now() - updatedAt <= LIVE_MATCH_ACTIVE_MS;
+};
+
 const FontLink = () => (
   <style>{`
     @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Saira+Condensed:wght@500;600;700;800&family=Sora:wght@600;700;800&display=swap');
@@ -452,6 +458,7 @@ function LiveMatchesBrowser({ currentUser, onWatch, onClose }) {
       const snap = await getDocs(q);
       const matches = snap.docs
         .map(d => ({ ...d.data(), docId: d.id }))
+        .filter(isFreshLiveMatch)
         // Sort client-side by most recent
         .sort((a,b) => (b.updatedAt||"").localeCompare(a.updatedAt||""));
       setLiveMatches(matches);
@@ -465,6 +472,7 @@ function LiveMatchesBrowser({ currentUser, onWatch, onClose }) {
         const matches = snap.docs
           .map(d => ({ ...d.data(), docId: d.id }))
           .filter(m => m.status === "live")
+          .filter(isFreshLiveMatch)
           .sort((a,b) => (b.updatedAt||"").localeCompare(a.updatedAt||""));
         setLiveMatches(matches);
       } catch(e2) { console.log("Fallback failed", e2); }
@@ -2032,7 +2040,6 @@ function SettingsScreen({onBack,onHistory,onRules,onLiveMatches,onLogout,user,th
     </div>
   );
 }
-
 function DownloadPage(){
   return (
     <main style={{minHeight:"100vh",background:"radial-gradient(circle at 50% 0%,rgba(110,231,106,0.18),transparent 34%),linear-gradient(180deg,#07110d 0%,#0d1b15 54%,#030604 100%)",color:"var(--text)",fontFamily:"Manrope, sans-serif",display:"flex",alignItems:"center",justifyContent:"center",padding:"22px 14px"}}>
@@ -2050,7 +2057,6 @@ function DownloadPage(){
     </main>
   );
 }
-
 function MenuButton({onClick,style={}}){
   return (
     <button onClick={onClick} aria-label="Open settings" title="Settings" style={{display:"flex",alignItems:"center",justifyContent:"center",background:"var(--bg3)",border:"1px solid var(--border)",color:"var(--accent)",borderRadius:"var(--rad)",width:34,height:32,padding:0,cursor:"pointer",...style}}>
@@ -2160,6 +2166,20 @@ export default function App(){
       }
     }
   },[match, user]);
+
+  useEffect(()=>{
+    if(!(match&&!match.ended&&user&&match.matchId&&match.isPublic)) return;
+    const heartbeat = () => {
+      import("firebase/firestore").then(({setDoc,doc:fsDoc})=>{
+        setDoc(fsDoc(db,"live_matches",match.matchId),{
+          status:"live",
+          updatedAt:new Date().toISOString()
+        },{merge:true}).catch(()=>{});
+      }).catch(()=>{});
+    };
+    const interval = setInterval(heartbeat, 20000);
+    return ()=>clearInterval(interval);
+  },[match?.matchId,match?.ended,match?.isPublic,user]);
 
   const startMatch=useCallback(({team1,team2,overs,format,ballType,players1,players2,captain1,captain2,wk1,wk2,tossWinner,tossChoice,tossMsg,battingFirst:battingFirst_param,isPublic=true,numPlayers=11})=>{
     const t0=mkTeam(team1,players1);const t1=mkTeam(team2,players2);
@@ -2381,6 +2401,14 @@ export default function App(){
       setDoc(fsDoc(db,"live_matches",matchId),{status:"finished",updatedAt:new Date().toISOString()},{merge:true}).catch(()=>{});
     }).catch(()=>{});
   };
+  const removeLiveMatch = (matchId) => {
+    if(!matchId||!user) return;
+    import("firebase/firestore").then(({deleteDoc,setDoc,doc:fsDoc})=>{
+      deleteDoc(fsDoc(db,"live_matches",matchId)).catch(()=>{
+        setDoc(fsDoc(db,"live_matches",matchId),{status:"cancelled",updatedAt:new Date().toISOString()},{merge:true}).catch(()=>{});
+      });
+    }).catch(()=>{});
+  };
 
   const saveHistory=m=>{
     try{
@@ -2572,11 +2600,20 @@ export default function App(){
     handleEndInnings();
   },[match?.inningsJustEnded]);
   const handleNewMatch=()=>{
+    if(match&&!match.ended)removeLiveMatch(match.matchId);
     if(user)clearLiveMatch();
     localStorage.removeItem("cricscan_live");
     setMatch(null);setScreen("splash");
   };
-  const handleSignOut=async()=>{ await logOut(); setMatch(null); setScreen("login"); };
+  const leaveCurrentMatch=()=>{
+    removeLiveMatch(match?.matchId);
+    clearLiveMatch();
+    localStorage.removeItem("cricscan_live");
+    setMatch(null);
+    setShowLeaveConfirm(false);
+    setScreen("splash");
+  };
+  const handleSignOut=async()=>{ if(match&&!match.ended)removeLiveMatch(match.matchId); clearLiveMatch(); localStorage.removeItem("cricscan_live"); await logOut(); setMatch(null); setScreen("login"); };
   const openSettings=()=>{ setSettingsReturn(screen); setShowSettings(true); };
   const closeSettings=()=>setShowSettings(false);
 
@@ -2692,7 +2729,7 @@ export default function App(){
                 <div style={{color:"var(--muted)",fontSize:12,marginBottom:20}}>Are you sure you want to leave?</div>
                 <div style={{display:"flex",gap:8}}>
                   <button onClick={()=>setShowLeaveConfirm(false)} style={{flex:1,padding:"11px 0",background:"var(--bg3)",color:"var(--muted)",border:"1px solid var(--border)",borderRadius:"var(--rad)",fontFamily:"Barlow Condensed",fontWeight:700,fontSize:14,cursor:"pointer"}}>STAY</button>
-                  <button onClick={()=>{setShowLeaveConfirm(false);setScreen("splash");}} style={{flex:1,padding:"11px 0",background:"var(--danger)",color:"#fff",border:"none",borderRadius:"var(--rad)",fontFamily:"Orbitron",fontWeight:700,fontSize:11,cursor:"pointer",letterSpacing:1}}>LEAVE ✕</button>
+                  <button onClick={leaveCurrentMatch} style={{flex:1,padding:"11px 0",background:"var(--danger)",color:"#fff",border:"none",borderRadius:"var(--rad)",fontFamily:"Orbitron",fontWeight:700,fontSize:11,cursor:"pointer",letterSpacing:1}}>LEAVE ✕</button>
                 </div>
               </div>
             </div>
