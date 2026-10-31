@@ -1,5 +1,5 @@
 import { initializeApp } from "firebase/app";
-import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged } from "firebase/auth";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, signOut, onAuthStateChanged } from "firebase/auth";
 import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, query, where, orderBy } from "firebase/firestore";
 
 const firebaseConfig = {
@@ -29,6 +29,7 @@ const missingConfigError = () => Promise.reject(new Error("Firebase is not confi
 export const signInWithGoogle = () => auth ? signInWithPopup(auth, googleProvider) : missingConfigError();
 export const signInWithEmail = (email, password) => auth ? signInWithEmailAndPassword(auth, email, password) : missingConfigError();
 export const registerWithEmail = (email, password) => auth ? createUserWithEmailAndPassword(auth, email, password) : missingConfigError();
+export const sendPasswordReset = (email) => auth ? sendPasswordResetEmail(auth, email) : missingConfigError();
 export const logOut = () => auth ? signOut(auth) : Promise.resolve();
 export const onAuthChange = (cb) => {
   if (!auth) {

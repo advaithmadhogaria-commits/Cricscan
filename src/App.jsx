@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import html2canvas from "html2canvas";
-import { auth, db, isFirebaseConfigured, signInWithGoogle, signInWithEmail, registerWithEmail, logOut, onAuthChange, saveLiveMatch, getLiveMatch, clearLiveMatch, saveMatch, getMatchHistory, deleteMatch } from "./firebase.js";
+import { auth, db, isFirebaseConfigured, signInWithGoogle, signInWithEmail, registerWithEmail, sendPasswordReset, logOut, onAuthChange, saveLiveMatch, getLiveMatch, clearLiveMatch, saveMatch, getMatchHistory, deleteMatch } from "./firebase.js";
 
 const LIVE_MATCH_ACTIVE_MS = 90000;
 const isFreshLiveMatch = (match) => {
@@ -197,94 +197,100 @@ function ThemeSettings({theme,onThemeChange,compact=false}){
 }
 
 function LoginScreen({onLogin}){
-  const [mode,setMode]=useState("login"); // login | register
+  const [mode,setMode]=useState("login");
   const [email,setEmail]=useState("");
   const [pass,setPass]=useState("");
   const [confirmPass,setConfirmPass]=useState("");
   const [error,setError]=useState("");
+  const [notice,setNotice]=useState("");
   const [loading,setLoading]=useState(false);
+  const isForgot=mode==="forgot";
+
+  const changeMode=next=>{setMode(next);setError("");setNotice("");setPass("");setConfirmPass("");};
 
   const handleEmail=async()=>{
-    setError(""); setLoading(true);
+    setError("");setNotice("");setLoading(true);
     try{
       if(mode==="register"){
-        if(pass!==confirmPass){setError("Passwords don't match");setLoading(false);return;}
-        if(pass.length<6){setError("Password must be at least 6 characters");setLoading(false);return;}
+        if(pass!==confirmPass)throw new Error("Passwords don't match");
+        if(pass.length<6)throw new Error("Password must be at least 6 characters");
         await registerWithEmail(email,pass);
-      } else {
+      }else{
         await signInWithEmail(email,pass);
       }
       onLogin();
-    } catch(e){
-      const msg=e.code==="auth/user-not-found"?"No account found with this email":
-                e.code==="auth/wrong-password"?"Incorrect password":
-                e.code==="auth/email-already-in-use"?"Email already registered":
-                e.code==="auth/invalid-email"?"Invalid email address":
-                e.message||"Something went wrong";
-      setError(msg);
+    }catch(e){
+      setError(e.message==="Passwords don't match"||e.message==="Password must be at least 6 characters"?e.message:
+        e.code==="auth/user-not-found"?"No account found with this email":
+        e.code==="auth/wrong-password"?"Incorrect password":
+        e.code==="auth/email-already-in-use"?"Email already registered":
+        e.code==="auth/invalid-email"?"Invalid email address":"Something went wrong. Please try again.");
+    }
+    setLoading(false);
+  };
+
+  const handleForgotPassword=async()=>{
+    setError("");setNotice("");setLoading(true);
+    try{
+      await sendPasswordReset(email);
+      setNotice("If this email has a CricScan account, we sent a password reset link. Open it to verify your email and choose a new password.");
+    }catch(e){
+      setError(e.code==="auth/invalid-email"?"Enter a valid email address":"We could not send the reset email. Please try again.");
     }
     setLoading(false);
   };
 
   const handleGoogle=async()=>{
-    setError(""); setLoading(true);
-    try{ await signInWithGoogle(); onLogin(); }
-    catch(e){ setError("Google sign-in failed. Try again."); }
+    setError("");setNotice("");setLoading(true);
+    try{await signInWithGoogle();onLogin();}
+    catch{setError("Google sign-in failed. Try again.");}
     setLoading(false);
   };
+
+  const submit=isForgot?handleForgotPassword:handleEmail;
+  const ready=!!email&&(isForgot||!!pass);
+  const title=isForgot?"RESET PASSWORD":mode==="register"?"CREATE ACCOUNT":"SIGN IN TO CONTINUE";
 
   return (
     <div style={{minHeight:"100vh",background:"radial-gradient(ellipse at center,#10281d 0%,#07100c 70%)",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",padding:"24px 20px"}}>
       <div style={{width:"100%",maxWidth:380,animation:"fadeInUp 0.5s ease"}}>
-        {/* Logo */}
         <div style={{textAlign:"center",marginBottom:32}}>
           <div style={{fontSize:48,marginBottom:8}}>🏏</div>
           <div style={{fontFamily:"Orbitron",fontSize:22,color:"var(--accent)",letterSpacing:3}} className="glow">CRICSCAN</div>
-          <div style={{color:"var(--muted)",fontSize:12,marginTop:4,letterSpacing:2}}>{mode==="register"?"CREATE ACCOUNT":"SIGN IN TO CONTINUE"}</div>
+          <div style={{color:"var(--muted)",fontSize:12,marginTop:4,letterSpacing:2}}>{title}</div>
         </div>
 
-        {/* Google button */}
-        <button onClick={handleGoogle} disabled={loading} style={{width:"100%",padding:"13px 0",background:"#fff",color:"#333",border:"none",borderRadius:"var(--rad)",fontFamily:"Barlow Condensed",fontWeight:700,fontSize:15,cursor:loading?"not-allowed":"pointer",marginBottom:16,display:"flex",alignItems:"center",justifyContent:"center",gap:10,opacity:loading?0.7:1}}>
-          <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.31-8.16 2.31-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
-          Continue with Google
-        </button>
+        {!isForgot&&<>
+          <button onClick={handleGoogle} disabled={loading} style={{width:"100%",padding:"13px 0",background:"#fff",color:"#333",border:"none",borderRadius:"var(--rad)",fontFamily:"Barlow Condensed",fontWeight:700,fontSize:15,cursor:loading?"not-allowed":"pointer",marginBottom:16,opacity:loading?0.7:1}}>Continue with Google</button>
+          <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:16}}><div style={{flex:1,height:1,background:"var(--border)"}}/><span style={{color:"var(--muted)",fontSize:12,fontFamily:"Barlow Condensed"}}>OR</span><div style={{flex:1,height:1,background:"var(--border)"}}/></div>
+        </>}
 
-        {/* Divider */}
-        <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:16}}>
-          <div style={{flex:1,height:1,background:"var(--border)"}}/>
-          <span style={{color:"var(--muted)",fontSize:12,fontFamily:"Barlow Condensed"}}>OR</span>
-          <div style={{flex:1,height:1,background:"var(--border)"}}/>
-        </div>
-
-        {/* Email/Pass form */}
         <div style={{marginBottom:10}}>
-          <input type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="Email address"
-            style={{width:"100%",padding:"12px 14px",background:"var(--bg3)",color:"var(--text)",border:"1px solid var(--border)",borderRadius:"var(--rad)",fontFamily:"Barlow Condensed",fontSize:15,marginBottom:8}} />
-          <input type="password" value={pass} onChange={e=>setPass(e.target.value)} placeholder="Password"
-            style={{width:"100%",padding:"12px 14px",background:"var(--bg3)",color:"var(--text)",border:"1px solid var(--border)",borderRadius:"var(--rad)",fontFamily:"Barlow Condensed",fontSize:15,marginBottom:mode==="register"?8:0}} />
-          {mode==="register"&&<input type="password" value={confirmPass} onChange={e=>setConfirmPass(e.target.value)} placeholder="Confirm Password"
-            style={{width:"100%",padding:"12px 14px",background:"var(--bg3)",color:"var(--text)",border:"1px solid var(--border)",borderRadius:"var(--rad)",fontFamily:"Barlow Condensed",fontSize:15}} />}
+          <input type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="Email address" style={{width:"100%",padding:"12px 14px",background:"var(--bg3)",color:"var(--text)",border:"1px solid var(--border)",borderRadius:"var(--rad)",fontFamily:"Barlow Condensed",fontSize:15,marginBottom:isForgot?0:8}}/>
+          {!isForgot&&<input type="password" value={pass} onChange={e=>setPass(e.target.value)} placeholder="Password" style={{width:"100%",padding:"12px 14px",background:"var(--bg3)",color:"var(--text)",border:"1px solid var(--border)",borderRadius:"var(--rad)",fontFamily:"Barlow Condensed",fontSize:15,marginBottom:mode==="register"?8:0}}/>}
+          {mode==="register"&&<input type="password" value={confirmPass} onChange={e=>setConfirmPass(e.target.value)} placeholder="Confirm password" style={{width:"100%",padding:"12px 14px",background:"var(--bg3)",color:"var(--text)",border:"1px solid var(--border)",borderRadius:"var(--rad)",fontFamily:"Barlow Condensed",fontSize:15}}/>}
         </div>
 
         {error&&<div style={{color:"var(--danger)",fontSize:13,fontFamily:"Barlow Condensed",marginBottom:10,padding:"8px 12px",background:"rgba(255,61,90,0.1)",borderRadius:"var(--rad)",border:"1px solid rgba(255,61,90,0.3)"}}>{error}</div>}
+        {notice&&<div style={{color:"var(--accent)",fontSize:13,lineHeight:1.5,fontFamily:"Barlow Condensed",marginBottom:10,padding:"10px 12px",background:"rgba(110,231,106,0.09)",borderRadius:"var(--rad)",border:"1px solid rgba(110,231,106,0.28)"}}>{notice}</div>}
 
-        <button onClick={handleEmail} disabled={loading||!email||!pass} style={{width:"100%",padding:"13px 0",background:email&&pass?"linear-gradient(135deg,var(--accent),#43d84e)":"var(--bg3)",color:email&&pass?"#000":"var(--muted)",border:"none",borderRadius:"var(--rad)",fontFamily:"Orbitron",fontWeight:700,fontSize:13,letterSpacing:2,cursor:email&&pass?"pointer":"default",marginBottom:16,opacity:loading?0.7:1}}>
-          {loading?"LOADING...":(mode==="register"?"CREATE ACCOUNT →":"SIGN IN →")}
+        <button onClick={submit} disabled={loading||!ready} style={{width:"100%",padding:"13px 0",background:ready?"linear-gradient(135deg,var(--accent),#43d84e)":"var(--bg3)",color:ready?"#000":"var(--muted)",border:"none",borderRadius:"var(--rad)",fontFamily:"Orbitron",fontWeight:700,fontSize:13,letterSpacing:2,cursor:ready?"pointer":"default",marginBottom:14,opacity:loading?0.7:1}}>
+          {loading?(isForgot?"SENDING...":"LOADING..."):isForgot?"SEND RESET LINK":mode==="register"?"CREATE ACCOUNT":"SIGN IN"}
         </button>
 
-        <div style={{textAlign:"center",color:"var(--muted)",fontSize:13,fontFamily:"Barlow Condensed"}}>
-          {mode==="login"?"Don't have an account? ":"Already have an account? "}
-          <span onClick={()=>{setMode(mode==="login"?"register":"login");setError("");}} style={{color:"var(--accent)",cursor:"pointer",fontWeight:700}}>
-            {mode==="login"?"Register":"Sign In"}
-          </span>
-        </div>
+        {isForgot?(
+          <div style={{textAlign:"center",color:"var(--muted)",fontSize:13,fontFamily:"Barlow Condensed"}}>Remembered your password? <span onClick={()=>changeMode("login")} style={{color:"var(--accent)",cursor:"pointer",fontWeight:700}}>Sign In</span></div>
+        ):(
+          <>
+            <div style={{textAlign:"center",color:"var(--muted)",fontSize:13,fontFamily:"Barlow Condensed"}}>{mode==="login"?"Don't have an account? ":"Already have an account? "}<span onClick={()=>changeMode(mode==="login"?"register":"login")} style={{color:"var(--accent)",cursor:"pointer",fontWeight:700}}>{mode==="login"?"Register":"Sign In"}</span></div>
+            {mode==="login"&&<button onClick={()=>changeMode("forgot")} style={{display:"block",margin:"12px auto 0",background:"none",border:"none",color:"var(--gold)",fontFamily:"Barlow Condensed",fontWeight:700,fontSize:13,cursor:"pointer"}}>Forgot password?</button>}
+          </>
+        )}
       </div>
     </div>
   );
 }
 
-
-// ── SPLASH SCREEN ────────────────────────────────────────────────────────────
 function SplashScreen({onStart,onSettings,user}){
   const [visible,setVisible]=useState(false);
   useEffect(()=>{setTimeout(()=>setVisible(true),100);},[]);
