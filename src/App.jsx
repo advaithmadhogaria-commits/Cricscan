@@ -2200,8 +2200,15 @@ export default function App(){
             hostName:user.displayName||user.email?.split("@")[0]||"Player",
             status:"live",
             updatedAt:new Date().toISOString()
-          }).catch(e=>console.log("Publish error:",e));
-        }).catch(()=>{});
+          }).then(() => {
+  console.log("FIRESTORE WRITE SUCCESS:", {
+    matchId: match.matchId,
+    score: match.teams.map(t => t.score)
+  });
+}).catch(e => {
+  console.error("FIRESTORE WRITE FAILED:", e.code, e.message);
+});
+        }).catch(e => console.error("FIRESTORE IMPORT FAILED:", e));
       }
     }
   },[match, user]);
