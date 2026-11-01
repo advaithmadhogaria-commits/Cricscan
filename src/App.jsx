@@ -587,7 +587,10 @@ function LiveMatchesBrowser({ currentUser, onWatch, onClose }) {
 
               {/* Current ball */}
               <div style={{ display: "flex", gap: 4, flexWrap: "wrap", marginBottom: 8 }}>
-                {(bt?.overs?.[bt.overs.length - 1] || []).map((b, i) => <BallDot key={i} ball={b} />)}
+                {(Array.isArray(bt?.overs?.[0])
+  ? (bt.overs[bt.overs.length - 1] || [])
+  : (Array.isArray(bt?.overs) ? bt.overs : [])
+).map((b, i) => <BallDot key={i} ball={b} />)}
               </div>
 
               {/* Watch button */}
