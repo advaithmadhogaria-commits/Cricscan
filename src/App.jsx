@@ -2173,6 +2173,12 @@ export default function App(){
       setSavedLiveMatch(match);
       // Publish to Firestore for live spectators (public matches only)
       if(user&&match.matchId&&match.isPublic){
+        console.log("LIVE PUBLISH:", {
+  uid: user.uid,
+  matchId: match.matchId,
+  score: match.teams.map(t => t.score),
+  isPublic: match.isPublic
+});
         import("firebase/firestore").then(({setDoc,doc:fsDoc})=>{
           setDoc(fsDoc(db,"live_matches",match.matchId),{
             teams:[
