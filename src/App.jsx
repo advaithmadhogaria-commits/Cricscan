@@ -2183,10 +2183,10 @@ export default function App(){
           setDoc(fsDoc(db,"live_matches",match.matchId),{
             teams:[
               {name:match.teams[0]?.name||"",score:match.teams[0]?.score||0,wickets:match.teams[0]?.wickets||0,balls:match.teams[0]?.balls||0,
-               overs:match.teams[0]?.overs?.slice(-1)||[],
+               overs: (match.teams[0]?.overs?.slice(-1)?.[0] || []),
                players:(match.teams[0]?.players||[]).map(p=>({name:p.name||"",runs:p.runs||0,balls:p.balls||0,dismissed:!!p.dismissed,wickets:p.wickets||0,ballsBowled:p.ballsBowled||0,runsConceded:p.runsConceded||0}))},
               {name:match.teams[1]?.name||"",score:match.teams[1]?.score||0,wickets:match.teams[1]?.wickets||0,balls:match.teams[1]?.balls||0,
-               overs:match.teams[1]?.overs?.slice(-1)||[],
+               overs: (match.teams[1]?.overs?.slice(-1)?.[0] || []),
                players:(match.teams[1]?.players||[]).map(p=>({name:p.name||"",runs:p.runs||0,balls:p.balls||0,dismissed:!!p.dismissed,wickets:p.wickets||0,ballsBowled:p.ballsBowled||0,runsConceded:p.runsConceded||0}))}
             ],
             batting:match.batting,bowling:match.bowling,
